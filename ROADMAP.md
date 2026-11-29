@@ -330,10 +330,12 @@ backlog: **Speed Round step 2 — the endless mixed-type question stream, `build
 Re-checked again (2026-11-28): still no DANNY TO DO item had moved, so the daily build continued the
 backlog: **Speed Round step 3 — the Home entry point and a dedicated sprint screen
 (`src/screens/SpeedRoundScreen.js`), wired to a new `speed` route — is now also done.** See the Speed
-Round entry above for the full writeup. **Next up: Speed Round step 4** (the closing polish + a11y
-pass — contrast → tap targets → offline/error states → transitions, the same four chunks every
-milestone above used), unless a DANNY TO DO item moves first, in which case the lowest-numbered
-newly-unblocked Phase 2 milestone takes priority over continuing the backlog.
+Round entry above for the full writeup. Re-checked again (2026-11-29): still no DANNY TO DO item had
+moved, so the daily build continued the backlog: **Speed Round step 4.1 — the contrast audit — is
+now done, and found no bug.** See the Speed Round entry above for the full writeup. **Next up:
+Speed Round step 4.2** (tap targets), then 4.3 (offline/error states) and 4.4 (transitions), unless a
+DANNY TO DO item moves first, in which case the lowest-numbered newly-unblocked Phase 2 milestone
+takes priority over continuing the backlog.
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -420,6 +422,19 @@ appetite for polish, or before a public launch:
     and confirmed the ✕ exits mid-sprint back to Home with no console errors either way.
   - ☐ **Step 4 — the closing polish + a11y pass**, the same four chunks (contrast → tap targets →
     offline/error states → transitions) every milestone above used.
+    - ☑ **4.1 — contrast: no bug.** `SpeedRoundScreen` hardcodes no hex and adds no second
+      material on top of `AppChrome`'s `paper` ground — every colour is a `theme.js` token already
+      covered by `test/engine.test.js`'s pinned checks: `comboText`/`scoreText` pair `emberInk`/
+      `successInk` with their own `emberSurface`/`successSurface` fills (the exact combo the PRO
+      badge's own pinned check already clears at body contrast), the right/wrong option fills
+      (`colors.success`/`colors.danger`) carry their label through `onFill(fill)` rather than a
+      hardcoded ink, the "Done" button is `onFill(colors.brand)` on `colors.brand`, and every other
+      label (`clock`, `prompt`, `badgeName`, the result screen's stats) is plain `text`/`textMuted`/
+      `textSecondary`/`emberInk` on flat `surface`/`surfaceRaised` — the `LIGHT_GROUNDS` sweep
+      already pins all of those at body contrast. No material corner is ever load-bearing here.
+    - ☐ 4.2 — tap targets
+    - ☐ 4.3 — offline/error states
+    - ☐ 4.4 — transitions
 - ✨ **Onboarding** — first-run welcome, difficulty pick, "how to play" (do this before public launch)
 - 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling (ongoing)
 - 🧪 **Ship `v0.1`** — README/screenshots, tag the release (web deploy is already live on Vercel)
