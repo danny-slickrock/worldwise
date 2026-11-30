@@ -332,10 +332,14 @@ backlog: **Speed Round step 3 — the Home entry point and a dedicated sprint sc
 (`src/screens/SpeedRoundScreen.js`), wired to a new `speed` route — is now also done.** See the Speed
 Round entry above for the full writeup. Re-checked again (2026-11-29): still no DANNY TO DO item had
 moved, so the daily build continued the backlog: **Speed Round step 4.1 — the contrast audit — is
-now done, and found no bug.** See the Speed Round entry above for the full writeup. **Next up:
-Speed Round step 4.2** (tap targets), then 4.3 (offline/error states) and 4.4 (transitions), unless a
-DANNY TO DO item moves first, in which case the lowest-numbered newly-unblocked Phase 2 milestone
-takes priority over continuing the backlog.
+now done, and found no bug.** See the Speed Round entry above for the full writeup.
+Re-checked again (2026-11-30): still no DANNY TO DO item had moved, so the daily build continued
+the backlog: **Speed Round step 4.2 — the tap-target audit — is now also done, and found no bug**
+(every interactive control is sized by an explicit height/minHeight of at least 44px rather than by
+`hitSlop`, confirmed by measuring the rendered boxes in a real browser). See the Speed Round entry
+above for the full writeup. **Next up: Speed Round step 4.3** (offline/error states), then 4.4
+(transitions), unless a DANNY TO DO item moves first, in which case the lowest-numbered
+newly-unblocked Phase 2 milestone takes priority over continuing the backlog.
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -432,7 +436,16 @@ appetite for polish, or before a public launch:
       label (`clock`, `prompt`, `badgeName`, the result screen's stats) is plain `text`/`textMuted`/
       `textSecondary`/`emberInk` on flat `surface`/`surfaceRaised` — the `LIGHT_GROUNDS` sweep
       already pins all of those at body contrast. No material corner is ever load-bearing here.
-    - ☐ 4.2 — tap targets
+    - ☑ **4.2 — tap targets: no bug.** `SpeedRoundScreen` relies on none of the `hitSlop`-only
+      sizing that tripped up `AchievementsScreen`'s Back button (M2.5 6.4.2) and the Daily result
+      card's Share button (M2.6 6.5.2) — react-native-web's `Pressable` never implements `hitSlop`,
+      so every interactive control here was checked for an EXPLICIT box of at least 44px instead.
+      The close (✕) button is `width: 44, height: 44` outright; each answer option carries
+      `minHeight: buttonHeight.md` (44) at full row width; the result screen's "Done" button is
+      `height: buttonHeight.md` with a 200px `minWidth`. Measured in a real browser
+      (Playwright/Chromium, static export, placeholder Supabase env, 390px width) rather than taken
+      on faith from the JSX: the close button's rendered box is exactly `44×44`, and all four answer
+      rows render at `350×44`. No code change needed.
     - ☐ 4.3 — offline/error states
     - ☐ 4.4 — transitions
 - ✨ **Onboarding** — first-run welcome, difficulty pick, "how to play" (do this before public launch)
