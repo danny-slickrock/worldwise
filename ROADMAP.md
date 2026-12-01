@@ -337,9 +337,15 @@ Re-checked again (2026-11-30): still no DANNY TO DO item had moved, so the daily
 the backlog: **Speed Round step 4.2 — the tap-target audit — is now also done, and found no bug**
 (every interactive control is sized by an explicit height/minHeight of at least 44px rather than by
 `hitSlop`, confirmed by measuring the rendered boxes in a real browser). See the Speed Round entry
-above for the full writeup. **Next up: Speed Round step 4.3** (offline/error states), then 4.4
-(transitions), unless a DANNY TO DO item moves first, in which case the lowest-numbered
-newly-unblocked Phase 2 milestone takes priority over continuing the backlog.
+above for the full writeup.
+Re-checked again (2026-12-01): still no DANNY TO DO item had moved, so the daily build continued
+the backlog: **Speed Round step 4.3 — the offline/error-states audit — is now also done, and found
+no bug** (no direct network call of its own; the two remote assets it shares with every other mode —
+flag images and outline SVGs — already degrade the same way they do everywhere else, with
+`CountryOutline`'s existing fallback covering the outline case for free). See the Speed Round entry
+above for the full writeup. **Next up: Speed Round step 4.4** (transitions), unless a DANNY TO DO
+item moves first, in which case the lowest-numbered newly-unblocked Phase 2 milestone takes priority
+over continuing the backlog.
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -446,7 +452,24 @@ appetite for polish, or before a public launch:
       (Playwright/Chromium, static export, placeholder Supabase env, 390px width) rather than taken
       on faith from the JSX: the close button's rendered box is exactly `44×44`, and all four answer
       rows render at `350×44`. No code change needed.
-    - ☐ 4.3 — offline/error states
+    - ☑ **4.3 — offline/error states: no bug.** `SpeedRoundScreen` makes no direct network call of
+      its own — `buildSpeedStream()` is pure/bundled, and the one write (`onComplete` →
+      `saveRoundResult`) already goes through `cloudProgress.js`'s existing swallow-and-log path,
+      covered once by `test/engine.test.js` and unchanged here. The only things that can fail here
+      are the same two remote assets every other mode already reads: a flag image
+      (flagcdn.com, for `flag`/`currency`/`language` questions) and an outline SVG (mapsicon, for
+      `shape`). Outlines already have a real fallback (`CountryOutline`'s own "Outline unavailable"
+      diamond), inherited for free since the screen reuses that component unchanged. Flags have no
+      `onError` handling anywhere in the app — `QuizScreen` doesn't add one either — so a failed flag
+      load here renders blank space, the same degrade-gracefully-to-nothing every other flag-showing
+      mode already accepts; not a gap this screen introduces. Verified in a real browser
+      (Playwright/Chromium, static export, placeholder Supabase env): routed every flagcdn.com/
+      mapsicon/jsdelivr/githubusercontent request to fail, played a sprint through a currency
+      question (flag silently absent, no broken-image icon, no layout shift) and a shape question
+      (the "Outline unavailable" fallback rendered correctly), with the clock/score/combo pills and
+      new questions continuing to update throughout and zero console or page errors beyond the
+      browser's own benign "Failed to load resource" network log lines. No code change needed.
+    - ☑ 4.3 — offline/error states
     - ☐ 4.4 — transitions
 - ✨ **Onboarding** — first-run welcome, difficulty pick, "how to play" (do this before public launch)
 - 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling (ongoing)
