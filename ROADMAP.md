@@ -343,9 +343,15 @@ the backlog: **Speed Round step 4.3 — the offline/error-states audit — is no
 no bug** (no direct network call of its own; the two remote assets it shares with every other mode —
 flag images and outline SVGs — already degrade the same way they do everywhere else, with
 `CountryOutline`'s existing fallback covering the outline case for free). See the Speed Round entry
-above for the full writeup. **Next up: Speed Round step 4.4** (transitions), unless a DANNY TO DO
-item moves first, in which case the lowest-numbered newly-unblocked Phase 2 milestone takes priority
-over continuing the backlog.
+above for the full writeup.
+Re-checked again (2026-12-02): still no DANNY TO DO item had moved, so the daily build closed the
+backlog item it started: **Speed Round step 4.4 — transitions — is now also done, closing out Speed
+Round (and its whole step 4 polish pass) end to end.** See the Speed Round entry above for the full
+writeup. **Next up:** with Speed Round fully done and every numbered Phase 2 milestone still reading
+done or blocked on a DANNY TO DO item, the daily build has no unblocked work queued — check whether
+a DANNY TO DO item has moved (country-photo production run, the M2.3.7/M2.6-step-7/M2.9 product
+calls) before the next run, and if not, scan the Phase 1 backlog above (Onboarding, the Quality
+pass, or shipping `v0.1`) for the next scoped chunk.
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -368,8 +374,8 @@ appetite for polish, or before a public launch:
   The answer reveal reads both values back ("Italy 58.9m people · Tajikistan 9.5m people") — without
   it the mode is a coin flip with no payoff. Verified in a browser.
 - 🎮 **Landmark / photo guess** mode (image → country)
-- 🎮 **Speed Round** — 60-second mixed sprint with combo multipliers. Now has its own ordered
-  sub-checklist, the same "pure engine first" order every Phase 2 milestone used:
+- 🎮 **Speed Round** — 60-second mixed sprint with combo multipliers. **Fully done end to end**,
+  via its own ordered sub-checklist, the same "pure engine first" order every Phase 2 milestone used:
   - ☑ **Step 1 — the pure run engine.** `src/game/speedRound.js`: a 60-second countdown (not one
     of game/marathon.js's two pro sittings — those score a single-pool *count*, this scores a
     *combo multiplier* across mixed question types) plus `comboMultiplier(streak)`, which steps up
@@ -430,7 +436,7 @@ appetite for polish, or before a public launch:
     answered several questions with the score pill updating, let the full 60s clock run out and
     confirmed the result screen (points/correct/wrong/best combo, a Done button that returns Home),
     and confirmed the ✕ exits mid-sprint back to Home with no console errors either way.
-  - ☐ **Step 4 — the closing polish + a11y pass**, the same four chunks (contrast → tap targets →
+  - ☑ **Step 4 — the closing polish + a11y pass**, the same four chunks (contrast → tap targets →
     offline/error states → transitions) every milestone above used.
     - ☑ **4.1 — contrast: no bug.** `SpeedRoundScreen` hardcodes no hex and adds no second
       material on top of `AppChrome`'s `paper` ground — every colour is a `theme.js` token already
@@ -469,8 +475,24 @@ appetite for polish, or before a public launch:
       (the "Outline unavailable" fallback rendered correctly), with the clock/score/combo pills and
       new questions continuing to update throughout and zero console or page errors beyond the
       browser's own benign "Failed to load resource" network log lines. No code change needed.
-    - ☑ 4.3 — offline/error states
-    - ☐ 4.4 — transitions
+    - ☑ **4.4 — transitions.** `SpeedRoundScreen` had shipped with no motion of its own — the
+      per-option `FadeInUp` stagger handled entrance for the answer rows, but the screen itself cut
+      straight in on open, and both exit paths (the ✕ mid-sprint and the result screen's "Done")
+      cut straight to Home with nothing in between, unlike every other milestone's own closing-step
+      screen. It now carries one `screenAnim` `Animated.Value` — fade/rise-in on mount, the same
+      `motion.duration.ui`/Apple-easing shape `CountryPageScreen`/`LearningPathScreen`/
+      `AchievementsScreen` and `QuizScreen`'s own result card already use — covering BOTH the
+      in-progress view and the result view, since this screen never remounts between them; only its
+      content swaps when the run's clock ends. A new `handleExit(callback)` fades it back out before
+      calling either `onExit` (the ✕) or `onFinish` (Done), rather than firing immediately, and the
+      result card's own `FadeInUp` now passes `rise={0}` so the screen's own rise isn't compounded —
+      the same convention `AchievementsScreen`'s cascades already follow. Verified in a real browser
+      (Playwright/Chromium, static export, placeholder Supabase env, 390px width): opened Speed Round
+      and confirmed it eases in, tapped the ✕ mid-sprint and captured a genuinely partial fading
+      frame before landing back on Home with no console errors, then fast-forwarded the run's clock
+      via `page.clock` to reach the result screen, confirmed it also eases in, tapped Done, and
+      captured the same partial mid-fade frame before Home reappeared. **Speed Round step 4 (the
+      closing polish + a11y pass) is now fully done, closing out Speed Round end to end.**
 - ✨ **Onboarding** — first-run welcome, difficulty pick, "how to play" (do this before public launch)
 - 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling (ongoing)
 - 🧪 **Ship `v0.1`** — README/screenshots, tag the release (web deploy is already live on Vercel)

@@ -1,7 +1,27 @@
 /* global setInterval, clearInterval, setTimeout, clearTimeout */
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, Image, StyleSheet, Pressable, ScrollView } from "react-native";
-import { colors, spacing, radius, type, elevation, hairline, buttonHeight, onFill, themed } from "../theme";
+import {
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  Pressable,
+  ScrollView,
+  Animated,
+  Easing,
+} from "react-native";
+import {
+  colors,
+  spacing,
+  radius,
+  type,
+  elevation,
+  hairline,
+  buttonHeight,
+  onFill,
+  themed,
+  motion,
+} from "../theme";
 import PressableTint from "../components/PressableTint";
 import FadeInUp, { staggerDelay } from "../components/FadeInUp";
 import CountryOutline from "../components/CountryOutline";
@@ -104,126 +124,171 @@ export default function SpeedRoundScreen({ onExit, onFinish, onComplete, soundEn
   const left = remainingSpeedMs(run, now);
   const combo = comboMultiplier(run.combo);
 
+  // Step 4.4: fade/rise-in on open, fade/settle-out before either exit path —
+  // the same shape CountryPageScreen/LearningPathScreen/AchievementsScreen and
+  // QuizScreen's own result card already use. One screenAnim covers both the
+  // in-progress view and the result view below, since this screen never
+  // remounts between them — only its content swaps when `over` flips.
+  const screenAnim = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(screenAnim, {
+      toValue: 1,
+      duration: motion.duration.ui,
+      easing: Easing.bezier(...motion.easing),
+      useNativeDriver: true,
+    }).start();
+  }, [screenAnim]);
+  function handleExit(callback) {
+    Animated.timing(screenAnim, {
+      toValue: 0,
+      duration: motion.duration.micro,
+      easing: Easing.bezier(...motion.easing),
+      useNativeDriver: true,
+    }).start(callback);
+  }
+  const screenStyle = {
+    opacity: screenAnim,
+    transform: [
+      { translateY: screenAnim.interpolate({ inputRange: [0, 1], outputRange: [motion.rise, 0] }) },
+    ],
+  };
+
   if (over) {
     const summary = speedRunSummary(run, run.endedAt ?? now);
     return (
-      <ScrollView contentContainerStyle={styles.resultWrap}>
-        <FadeInUp>
-          <Text style={styles.eyebrow}>Speed Round complete</Text>
-          <Text style={styles.resultCount}>{summary.score}</Text>
-          <Text style={styles.resultLabel}>points</Text>
-          <View style={styles.resultRow}>
-            <View style={styles.resultStat}>
-              <Text style={styles.resultStatValue}>{summary.correct}</Text>
-              <Text style={styles.resultStatLabel}>CORRECT</Text>
+      <Animated.View style={[styles.flex, screenStyle]}>
+        <ScrollView contentContainerStyle={styles.resultWrap}>
+          {/* rise={0}: the screen as a whole already rises via screenAnim. */}
+          <FadeInUp rise={0}>
+            <Text style={styles.eyebrow}>Speed Round complete</Text>
+            <Text style={styles.resultCount}>{summary.score}</Text>
+            <Text style={styles.resultLabel}>points</Text>
+            <View style={styles.resultRow}>
+              <View style={styles.resultStat}>
+                <Text style={styles.resultStatValue}>{summary.correct}</Text>
+                <Text style={styles.resultStatLabel}>CORRECT</Text>
+              </View>
+              <View style={styles.resultStat}>
+                <Text style={styles.resultStatValue}>{summary.wrong}</Text>
+                <Text style={styles.resultStatLabel}>WRONG</Text>
+              </View>
+              <View style={styles.resultStat}>
+                <Text style={styles.resultStatValue}>{summary.bestCombo}x</Text>
+                <Text style={styles.resultStatLabel}>BEST COMBO</Text>
+              </View>
             </View>
-            <View style={styles.resultStat}>
-              <Text style={styles.resultStatValue}>{summary.wrong}</Text>
-              <Text style={styles.resultStatLabel}>WRONG</Text>
-            </View>
-            <View style={styles.resultStat}>
-              <Text style={styles.resultStatValue}>{summary.bestCombo}x</Text>
-              <Text style={styles.resultStatLabel}>BEST COMBO</Text>
-            </View>
-          </View>
-          <PressableTint
-            onPress={onFinish}
-            radius={radius.pill}
-            style={styles.primary}
-            accessibilityRole="button"
-          >
-            <Text style={styles.primaryText}>Done</Text>
-          </PressableTint>
-        </FadeInUp>
-      </ScrollView>
+            <PressableTint
+              onPress={() => handleExit(onFinish)}
+              radius={radius.pill}
+              style={styles.primary}
+              accessibilityRole="button"
+            >
+              <Text style={styles.primaryText}>Done</Text>
+            </PressableTint>
+          </FadeInUp>
+        </ScrollView>
+      </Animated.View>
     );
   }
 
   const answered = picked !== null;
-  const showsFlag =
-    q &&
-    (q.type === "flag" || q.type === "currency" || q.type === "language");
+  const showsFlag = q && (q.type === "flag" || q.type === "currency" || q.type === "language");
   const showsBadge = q && (q.type === "capital" || q.type === "capitalReverse");
 
   return (
-    <ScrollView contentContainerStyle={styles.wrap}>
-      <View style={styles.topBar}>
-        <Pressable onPress={onExit} style={styles.close} accessibilityLabel="End sprint">
-          <Text style={styles.closeText}>✕</Text>
-        </Pressable>
-        <Text style={styles.clock} accessibilityLabel="Time remaining">
-          {formatClock(left)}
-        </Text>
-        <View style={styles.pillRow}>
-          {run.combo >= 1 && (
-            <View style={styles.comboPill}>
-              <Text style={styles.comboText}>🔥 {combo}x</Text>
+    <Animated.View style={[styles.flex, screenStyle]}>
+      <ScrollView contentContainerStyle={styles.wrap}>
+        <View style={styles.topBar}>
+          <Pressable
+            onPress={() => handleExit(onExit)}
+            style={styles.close}
+            accessibilityLabel="End sprint"
+          >
+            <Text style={styles.closeText}>✕</Text>
+          </Pressable>
+          <Text style={styles.clock} accessibilityLabel="Time remaining">
+            {formatClock(left)}
+          </Text>
+          <View style={styles.pillRow}>
+            {run.combo >= 1 && (
+              <View style={styles.comboPill}>
+                <Text style={styles.comboText}>🔥 {combo}x</Text>
+              </View>
+            )}
+            <View style={styles.scorePill}>
+              <Text style={styles.scoreText}>{run.score}</Text>
             </View>
-          )}
-          <View style={styles.scorePill}>
-            <Text style={styles.scoreText}>{run.score}</Text>
           </View>
         </View>
-      </View>
 
-      {q && (
-        <>
-          <Text style={styles.prompt}>{q.prompt}</Text>
+        {q && (
+          <>
+            <Text style={styles.prompt}>{q.prompt}</Text>
 
-          <View style={styles.media}>
-            {showsFlag && (
-              <Image source={{ uri: flagUrl(q.country.code) }} style={styles.flag} resizeMode="contain" />
-            )}
-            {q.type === "shape" && (
-              <View style={styles.shapeBox}>
-                <CountryOutline code={q.country.code} />
-              </View>
-            )}
-            {showsBadge && (
-              <View style={styles.badge}>
-                <Text style={styles.badgeGlyph}>
-                  {q.type === "capital" ? q.country.region : "Capital"}
-                </Text>
-                <Text style={styles.badgeName}>
-                  {q.type === "capital" ? q.country.name : q.country.capital}
-                </Text>
-              </View>
-            )}
-          </View>
+            <View style={styles.media}>
+              {showsFlag && (
+                <Image
+                  source={{ uri: flagUrl(q.country.code) }}
+                  style={styles.flag}
+                  resizeMode="contain"
+                />
+              )}
+              {q.type === "shape" && (
+                <View style={styles.shapeBox}>
+                  <CountryOutline code={q.country.code} />
+                </View>
+              )}
+              {showsBadge && (
+                <View style={styles.badge}>
+                  <Text style={styles.badgeGlyph}>
+                    {q.type === "capital" ? q.country.region : "Capital"}
+                  </Text>
+                  <Text style={styles.badgeName}>
+                    {q.type === "capital" ? q.country.name : q.country.capital}
+                  </Text>
+                </View>
+              )}
+            </View>
 
-          <View style={styles.options}>
-            {q.options.map((opt, i) => {
-              const isCorrect = answered && opt === q.correct;
-              const isWrong = answered && opt === picked && opt !== q.correct;
-              return (
-                <FadeInUp key={`${idx}-${opt}`} rise={0} delay={staggerDelay(i)}>
-                  <Pressable
-                    onPress={() => choose(opt)}
-                    style={[styles.option, isCorrect && styles.optionCorrect, isWrong && styles.optionWrong]}
-                  >
-                    <Text
+            <View style={styles.options}>
+              {q.options.map((opt, i) => {
+                const isCorrect = answered && opt === q.correct;
+                const isWrong = answered && opt === picked && opt !== q.correct;
+                return (
+                  <FadeInUp key={`${idx}-${opt}`} rise={0} delay={staggerDelay(i)}>
+                    <Pressable
+                      onPress={() => choose(opt)}
                       style={[
-                        styles.optionText,
-                        (isCorrect || isWrong) && {
-                          color: onFill(isCorrect ? colors.success : colors.danger),
-                        },
+                        styles.option,
+                        isCorrect && styles.optionCorrect,
+                        isWrong && styles.optionWrong,
                       ]}
                     >
-                      {opt}
-                    </Text>
-                  </Pressable>
-                </FadeInUp>
-              );
-            })}
-          </View>
-        </>
-      )}
-    </ScrollView>
+                      <Text
+                        style={[
+                          styles.optionText,
+                          (isCorrect || isWrong) && {
+                            color: onFill(isCorrect ? colors.success : colors.danger),
+                          },
+                        ]}
+                      >
+                        {opt}
+                      </Text>
+                    </Pressable>
+                  </FadeInUp>
+                );
+              })}
+            </View>
+          </>
+        )}
+      </ScrollView>
+    </Animated.View>
   );
 }
 
 const styles = themed(() =>
   StyleSheet.create({
+    flex: { flex: 1, backgroundColor: "transparent" },
     wrap: { paddingHorizontal: spacing(5), paddingTop: spacing(4), paddingBottom: spacing(12) },
     topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     close: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
