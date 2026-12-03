@@ -488,6 +488,7 @@ import {
   ORIGIN_PROMPT,
   ORIGIN_EDIT,
 } from "../src/game/interestPrompt";
+import { resolveOnboarding, ONBOARDING_STEPS } from "../src/game/onboardingPolicy";
 import {
   MAX_CHUNK_CHARS,
   splitProse,
@@ -9170,6 +9171,53 @@ check(
 check(
   speedRoundResult(srForResult, speedHistory, { mode: "speed", now: 60_000 }).mode === "speed",
   "the mode can also be passed explicitly"
+);
+
+console.log("Onboarding gate + content (Phase 1 backlog, step 1)");
+
+const onboardingGate = (over) => resolveOnboarding({ hydrated: true, completedAt: null, ...over });
+
+check(onboardingGate({}).show === true, "a fresh device with nothing on file is shown onboarding");
+check(onboardingGate({}).markComplete === true, "...and marked complete the moment it is shown");
+
+check(
+  onboardingGate({ hydrated: false }).show === false,
+  "nothing is shown before local storage has answered"
+);
+check(
+  onboardingGate({ hydrated: false }).markComplete === false,
+  "...and nothing is marked either — we don't yet know what we know"
+);
+
+check(
+  onboardingGate({ completedAt: "2026-09-04T00:00:00.000Z" }).show === false,
+  "a device already onboarded is never shown it again"
+);
+check(
+  onboardingGate({ completedAt: "2026-09-04T00:00:00.000Z" }).markComplete === false,
+  "...and re-showing is not re-marked, since it was never going to show"
+);
+
+check(resolveOnboarding().show === false, "called with nothing at all, it stays quiet");
+
+// The same invariant resolveInterestPrompt() rests on: there is no input
+// where we both decline to mark and still intend to show. That combination
+// would re-show onboarding on every subsequent launch forever.
+for (const over of [{}, { hydrated: false }, { completedAt: "x" }]) {
+  const r = onboardingGate(over);
+  if (r.show && !r.markComplete) {
+    check(false, `showing without marking would re-show forever: ${JSON.stringify(over)}`);
+  }
+}
+
+check(ONBOARDING_STEPS.length > 0, "there is at least one how-to-play step");
+check(
+  new Set(ONBOARDING_STEPS.map((s) => s.key)).size === ONBOARDING_STEPS.length,
+  "every onboarding step has a unique key"
+);
+check(
+  ONBOARDING_STEPS.every((s) => s.key && s.title && s.body),
+  "every onboarding step has a key, a title, and body copy"
 );
 
 // The async sections. Everything above is synchronous, so the summary waits on

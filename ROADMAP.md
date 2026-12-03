@@ -348,10 +348,15 @@ Re-checked again (2026-12-02): still no DANNY TO DO item had moved, so the daily
 backlog item it started: **Speed Round step 4.4 — transitions — is now also done, closing out Speed
 Round (and its whole step 4 polish pass) end to end.** See the Speed Round entry above for the full
 writeup. **Next up:** with Speed Round fully done and every numbered Phase 2 milestone still reading
-done or blocked on a DANNY TO DO item, the daily build has no unblocked work queued — check whether
-a DANNY TO DO item has moved (country-photo production run, the M2.3.7/M2.6-step-7/M2.9 product
-calls) before the next run, and if not, scan the Phase 1 backlog above (Onboarding, the Quality
-pass, or shipping `v0.1`) for the next scoped chunk.
+done or blocked on a DANNY TO DO item, the daily build had no unblocked work queued — checked
+whether a DANNY TO DO item had moved (country-photo production run, the M2.3.7/M2.6-step-7/M2.9
+product calls) and found none had, so it picked the next Phase 1 backlog item: **Onboarding**,
+which now has its own ordered sub-checklist (see its entry above).
+Re-checked again (2026-12-03): still no DANNY TO DO item had moved, so the daily build continued
+the backlog: **Onboarding step 1 — the pure first-run gate + "how to play" content,
+`src/game/onboardingPolicy.js` — is now done.** See the Onboarding entry above for the full
+writeup. **Next up:** Onboarding step 2 — the storage IO for the "completed" flag
+(`src/storage/onboarding.js`), mirroring `storage/interests.js`.
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -493,7 +498,38 @@ appetite for polish, or before a public launch:
       via `page.clock` to reach the result screen, confirmed it also eases in, tapped Done, and
       captured the same partial mid-fade frame before Home reappeared. **Speed Round step 4 (the
       closing polish + a11y pass) is now fully done, closing out Speed Round end to end.**
-- ✨ **Onboarding** — first-run welcome, difficulty pick, "how to play" (do this before public launch)
+- ✨ **Onboarding** — first-run welcome, difficulty pick, "how to play" (do this before public launch).
+  Now has its own ordered sub-checklist, the same "pure model first" order every Phase 2 milestone
+  and Speed Round used:
+  - ☑ **Step 1 — the pure first-run gate + "how to play" content.** `src/game/onboardingPolicy.js`:
+    `resolveOnboarding({hydrated, completedAt})`, the same two-field "show / markComplete" shape
+    `interestPrompt.js`'s `resolveInterestPrompt()` uses (markComplete fires the moment onboarding
+    is *shown*, not only once it's finished, so leaving mid-way still counts — one welcome, ever) —
+    but DEVICE-level rather than signed-in-gated, since a first-run welcome has to work before
+    anyone has an account to attach a skip to. `ONBOARDING_STEPS` is the "how to play" copy as pure
+    data (welcome → how a round works → the daily streak), so the eventual screen is a renderer, not
+    a place copy gets hand-typed into JSX. Deliberately no difficulty-pick logic here: onboarding's
+    difficulty pick is just an early write to M2.8's existing `practicePrefs.difficulty`
+    (`practicePrefsPolicy.js` already has `isValidPracticeDifficulty()`), not a parallel setting, so
+    that wiring belongs in the screen step below rather than duplicated here. Covered by new pure
+    tests in `test/engine.test.js` (the show/no-show cases, the anti-nag "never show without
+    marking" invariant mirroring the interests prompt's own, and the content's shape). `npm test`/
+    `typecheck`/`lint`/`npm run build` all green.
+  - ☐ **Step 2 — storage IO.** `src/storage/onboarding.js`: AsyncStorage read/write for the
+    "completed" flag, mirroring `storage/interests.js`'s `INTERESTS_ASKED_KEY` shape.
+  - ☐ **Step 3 — the navigation seam.** A focus-mode (`chrome: false`) route shown once at app
+    start when `resolveOnboarding()` says to, before the tab shell is reachable — the one route a
+    first-run player sees with no way to accidentally skip past it by backgrounding the app.
+  - ☐ **Step 4 — the screen.** `src/screens/OnboardingScreen.js`: a welcome + `ONBOARDING_STEPS`
+    cards + a difficulty pick reusing `DIFFICULTIES`/`isValidPracticeDifficulty` (no new difficulty
+    concept), with Continue/Skip — a skip is a real answer and marks complete either way, the same
+    rule `resolveSecondaryAction()`'s prompt context already enforces for interests.
+  - ☐ **Step 5 — wire the pick.** The difficulty chosen in step 4 writes straight into the existing
+    practice-prefs sync seam (`practicePrefsPolicy.js`/`practicePrefsSync.js`/
+    `storage/practicePrefs.js`), so it's the same preference Settings' own Practice screen edits
+    later, not a second source of truth.
+  - ☐ **Step 6 — the closing polish + a11y pass**, the same four chunks (contrast → tap targets →
+    offline/error states → transitions) every milestone above used.
 - 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling (ongoing)
 - 🧪 **Ship `v0.1`** — README/screenshots, tag the release (web deploy is already live on Vercel)
 

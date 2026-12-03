@@ -179,6 +179,10 @@ src/
   game/interestPrompt.js   # PURE M2.3.6 step 6: the sign-up prompt gate — asked once, a skip counts
                            #   as answered, never re-nagged. Also owns Skip-vs-Cancel for the screen's
                            #   two contexts (step 7)
+  game/onboardingPolicy.js # PURE Phase 1 backlog, Onboarding step 1: the first-run gate — same
+                           #   asked-once/never-nagged shape as interestPrompt.js, but DEVICE-level
+                           #   rather than signed-in-gated, since onboarding has to work before
+                           #   anyone has an account. Also the "how to play" content (ONBOARDING_STEPS)
   game/contentChunks.js    # PURE M2.9 step 2: country row → retrievable chunks. Every chunk names
                            #   its country; indexes are positional (the upsert key)
   game/ragRanking.js       # PURE M2.9 step 3: interest-aware re-rank. Re-rank never filter; zero
