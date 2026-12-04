@@ -355,8 +355,12 @@ which now has its own ordered sub-checklist (see its entry above).
 Re-checked again (2026-12-03): still no DANNY TO DO item had moved, so the daily build continued
 the backlog: **Onboarding step 1 — the pure first-run gate + "how to play" content,
 `src/game/onboardingPolicy.js` — is now done.** See the Onboarding entry above for the full
-writeup. **Next up:** Onboarding step 2 — the storage IO for the "completed" flag
-(`src/storage/onboarding.js`), mirroring `storage/interests.js`.
+writeup.
+Re-checked again (2026-12-04): still no DANNY TO DO item had moved, so the daily build continued
+the backlog: **Onboarding step 2 — the storage IO for the "completed" flag,
+`src/storage/onboarding.js` — is now also done.** See the Onboarding entry above for the full
+writeup. **Next up:** Onboarding step 3 — the navigation seam: a focus-mode route shown once at app
+start when `resolveOnboarding()` says to, before the tab shell is reachable.
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -515,8 +519,13 @@ appetite for polish, or before a public launch:
     tests in `test/engine.test.js` (the show/no-show cases, the anti-nag "never show without
     marking" invariant mirroring the interests prompt's own, and the content's shape). `npm test`/
     `typecheck`/`lint`/`npm run build` all green.
-  - ☐ **Step 2 — storage IO.** `src/storage/onboarding.js`: AsyncStorage read/write for the
-    "completed" flag, mirroring `storage/interests.js`'s `INTERESTS_ASKED_KEY` shape.
+  - ☑ **Step 2 — storage IO.** `src/storage/onboarding.js`: AsyncStorage read/write for the
+    "completed" flag, mirroring `storage/interests.js`'s `INTERESTS_ASKED_KEY` shape —
+    `loadOnboardingCompletedAt()`/`markOnboardingCompleted(now)` over a single
+    `worldwise.onboarding.completed.v1` timestamp-or-null key. Not wired to anything yet (that's
+    step 3's navigation seam, which needs this plus `resolveOnboarding()` to decide whether to show
+    the route at app start); no new tests, same as `storage/interests.js` itself, which is IO and
+    sits outside the pure suite. `npm test`/`typecheck`/`lint`/`npm run build` all green.
   - ☐ **Step 3 — the navigation seam.** A focus-mode (`chrome: false`) route shown once at app
     start when `resolveOnboarding()` says to, before the tab shell is reachable — the one route a
     first-run player sees with no way to accidentally skip past it by backgrounding the app.

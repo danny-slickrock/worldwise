@@ -288,6 +288,10 @@ src/
   storage/cloudProgress.js # Cloud IO: upsert stats, log results, migrateLocalToCloud()
   storage/interests.js     # M2.3.6: AsyncStorage interest-selection cache
   storage/cloudInterests.js # M2.3.6 IO: fetch/push profile_interests rows, migrateLocalInterestsToCloud()
+  storage/onboarding.js    # Phase 1 backlog, Onboarding step 2: AsyncStorage read/write for the
+                           #   "completed" flag feeding onboardingPolicy.js's resolveOnboarding(),
+                           #   same single timestamp-or-null shape as storage/interests.js's
+                           #   INTERESTS_ASKED_KEY
   storage/practicePrefs.js # M2.8 step 2: AsyncStorage practice-preferences cache (focusRegions/
                            #   difficulty/streakGoal), same shape as storage/interests.js
   storage/cloudPracticePrefs.js # M2.8 step 2 IO: fetchPracticePrefs()/pushPracticePrefs() read/
