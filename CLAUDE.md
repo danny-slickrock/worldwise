@@ -377,6 +377,13 @@ scripts/build-globe-texture.mjs # Rebuilds it from Wikimedia Commons (npm run bu
                            #   (endless stream, a clock that ends the run, combo-multiplied score)
   screens/ReviewScreen.js  # M2.12 step 9: study analytics — what to go and learn, reached
                            #   from Home AND Profile
+  screens/OnboardingScreen.js # Phase 1 backlog, Onboarding step 3: the first-run welcome. Takes
+                           #   over the whole frame from App.js BEFORE AppChrome/the tab shell ever
+                           #   mounts (not a src/game/navigation.js route — the same reasoning
+                           #   ProfileScreen swaps in SignInScreen rather than routing to it), gated
+                           #   by game/onboardingPolicy.js's resolveOnboarding(). Deliberately
+                           #   minimal so far — just ONBOARDING_STEPS[0] + one "Get started" action;
+                           #   step 4 expands it into the full carousel + difficulty pick
   components/TypeAnswer.js # M2.12 step 3: the typed answer surface. One component for Medium
                            #   and Hard, because the ONLY difference is whether it suggests
   screens/AchievementsScreen.js # M2.5 hero screen (step 3): real locked/unlocked state + progress

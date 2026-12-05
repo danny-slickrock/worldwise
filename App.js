@@ -20,6 +20,7 @@ import MarathonScreen from "./src/screens/MarathonScreen";
 import SpeedRoundScreen from "./src/screens/SpeedRoundScreen";
 import ReviewScreen from "./src/screens/ReviewScreen";
 import InterestsScreen from "./src/screens/InterestsScreen";
+import OnboardingScreen from "./src/screens/OnboardingScreen";
 import LearningPathScreen from "./src/screens/LearningPathScreen";
 import AchievementsScreen from "./src/screens/AchievementsScreen";
 import LeaderboardScreen from "./src/screens/LeaderboardScreen";
@@ -49,6 +50,8 @@ import {
   ORIGIN_EDIT,
 } from "./src/game/interestPrompt";
 import { pushInterests, migrateLocalInterestsToCloud } from "./src/storage/cloudInterests";
+import { resolveOnboarding } from "./src/game/onboardingPolicy";
+import { loadOnboardingCompletedAt, markOnboardingCompleted } from "./src/storage/onboarding";
 import { DEFAULT_SETTINGS } from "./src/game/settings";
 import { loadSettings, saveSettings } from "./src/storage/settings";
 import { DEFAULT_COLOR_SCHEME, statusBarStyle } from "./src/game/colorScheme";
@@ -168,6 +171,15 @@ function AppShell({ osScheme }) {
   // so a reload straight onto /interests can only ever offer Cancel — the
   // origin is UI state, not something the URL carries.
   const [interestsOrigin, setInterestsOrigin] = useState(ORIGIN_EDIT);
+  // Onboarding (Phase 1 backlog, step 3). `onboardingCompletedAt` is the
+  // persisted "shown once" flag, read alongside everything else below.
+  // `onboardingActive` is the UI's own "currently taking over the screen"
+  // state — a decision made ONCE per launch (interestPromptRef's own
+  // reasoning: the write is async, so a ref guards against double-firing
+  // between the write landing and the next render).
+  const [onboardingCompletedAt, setOnboardingCompletedAt] = useState(null);
+  const [onboardingActive, setOnboardingActive] = useState(false);
+  const onboardingMarkedRef = useRef(false);
   // Gate saving until the stored value has loaded, so we never overwrite real
   // progress with defaults during the initial async read.
   const [hydrated, setHydrated] = useState(false);
@@ -213,6 +225,7 @@ function AppShell({ osScheme }) {
       loadInterestsAskedAt(),
       loadPracticePrefs(),
       loadPersonalBests(),
+      loadOnboardingCompletedAt(),
     ]).then(
       ([
         savedProgress,
@@ -221,6 +234,7 @@ function AppShell({ osScheme }) {
         savedAskedAt,
         savedPracticePrefs,
         savedBests,
+        savedOnboardingCompletedAt,
       ]) => {
         if (active) {
           setPersonalBests(savedBests);
@@ -229,6 +243,7 @@ function AppShell({ osScheme }) {
           setInterests(savedInterests);
           setAskedAt(savedAskedAt);
           setPracticePrefs(savedPracticePrefs);
+          setOnboardingCompletedAt(savedOnboardingCompletedAt);
           setHydrated(true);
         }
       }
@@ -353,6 +368,29 @@ function AppShell({ osScheme }) {
       go({ name: "interests" });
     }
   }, [hydrated, user, interestsSettled, askedAt, interests, go]);
+
+  // Onboarding (Phase 1 backlog, step 3) — device-level, not account-level
+  // (see onboardingPolicy.js), so unlike the interests prompt above this
+  // needs no `user` at all: a first-run welcome has to work before anyone
+  // has signed in. Same ref-guard reasoning as interestPromptRef: the write
+  // is async, so without the guard a re-render between the call landing and
+  // the state update could fire this twice.
+  useEffect(() => {
+    if (!hydrated) return;
+    if (onboardingMarkedRef.current) return;
+
+    const { show, markComplete } = resolveOnboarding({
+      hydrated: true,
+      completedAt: onboardingCompletedAt,
+    });
+    if (!markComplete) return;
+
+    onboardingMarkedRef.current = true;
+    const now = new Date().toISOString();
+    markOnboardingCompleted(now);
+    setOnboardingCompletedAt(now);
+    if (show) setOnboardingActive(true);
+  }, [hydrated, onboardingCompletedAt]);
 
   // The globe basemap is a SETTING, not per-screen state: switching to terrain
   // on the Explore map and finding the country page still flat would read as a
@@ -743,6 +781,19 @@ function AppShell({ osScheme }) {
           />
         );
     }
+  }
+
+  // Onboarding takes over the whole frame, before AppChrome and the tab
+  // shell ever mount — not a route on any tab's stack, the same reasoning
+  // SignInScreen replaces ProfileScreen's content rather than being one.
+  // There is deliberately no Back here: the only way through is Continue.
+  if (onboardingActive) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <StatusBar style={statusBarStyle(scheme)} />
+        <OnboardingScreen onContinue={() => setOnboardingActive(false)} />
+      </SafeAreaView>
+    );
   }
 
   return (

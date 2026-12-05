@@ -359,8 +359,14 @@ writeup.
 Re-checked again (2026-12-04): still no DANNY TO DO item had moved, so the daily build continued
 the backlog: **Onboarding step 2 — the storage IO for the "completed" flag,
 `src/storage/onboarding.js` — is now also done.** See the Onboarding entry above for the full
-writeup. **Next up:** Onboarding step 3 — the navigation seam: a focus-mode route shown once at app
-start when `resolveOnboarding()` says to, before the tab shell is reachable.
+writeup.
+Re-checked again (2026-12-05): still no DANNY TO DO item had moved, so the daily build continued
+the backlog: **Onboarding step 3 — the navigation seam — is now also done.** `App.js` now gates the
+whole tab shell on `resolveOnboarding()`, rendering a new (deliberately minimal)
+`src/screens/OnboardingScreen.js` in its place on a first-run device, with a working "Get started"
+exit rather than a dead end. See the Onboarding entry above for the full writeup. **Next up:**
+Onboarding step 4 — expand `OnboardingScreen.js` into the full `ONBOARDING_STEPS` carousel plus the
+difficulty pick.
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -526,13 +532,29 @@ appetite for polish, or before a public launch:
     step 3's navigation seam, which needs this plus `resolveOnboarding()` to decide whether to show
     the route at app start); no new tests, same as `storage/interests.js` itself, which is IO and
     sits outside the pure suite. `npm test`/`typecheck`/`lint`/`npm run build` all green.
-  - ☐ **Step 3 — the navigation seam.** A focus-mode (`chrome: false`) route shown once at app
-    start when `resolveOnboarding()` says to, before the tab shell is reachable — the one route a
-    first-run player sees with no way to accidentally skip past it by backgrounding the app.
-  - ☐ **Step 4 — the screen.** `src/screens/OnboardingScreen.js`: a welcome + `ONBOARDING_STEPS`
-    cards + a difficulty pick reusing `DIFFICULTIES`/`isValidPracticeDifficulty` (no new difficulty
-    concept), with Continue/Skip — a skip is a real answer and marks complete either way, the same
-    rule `resolveSecondaryAction()`'s prompt context already enforces for interests.
+  - ☑ **Step 3 — the navigation seam.** A focus-mode takeover shown once at app start when
+    `resolveOnboarding()` says to — rendered in `App.js`'s `AppShell` *before* `AppChrome`/the tab
+    shell ever mounts, the same way `ProfileScreen` swaps in `SignInScreen` instead of routing
+    through `src/game/navigation.js`'s `ROUTES` table: a first-run welcome isn't a page that should
+    ever be deep-linkable, back-able, or reachable once it's done, which the `ROUTES` table (and its
+    URL round-trip test) exists to guarantee for every *navigable* screen. `onboardingCompletedAt` is
+    read alongside everything else in the app's one hydration `Promise.all`; a ref-guarded effect
+    (mirroring `interestPromptRef`'s own reasoning — the write is async) marks it complete the moment
+    it's shown, not when it's finished, so backgrounding or closing the tab mid-welcome still counts
+    as "seen it, once." `src/screens/OnboardingScreen.js` now exists holding just the seam's own
+    minimal content — the welcome card (`ONBOARDING_STEPS[0]`) and a single "Get started" action —
+    so the chunk ships a real, working screen rather than a dead end; step 4 expands this same file
+    and the same `onContinue` into the full three-card carousel plus the difficulty pick. Verified in
+    a real browser (Playwright/Chromium, static export, placeholder Supabase env, cleared
+    localStorage): a fresh load shows the welcome card with no tab bar, tapping "Get started" reveals
+    Home with the tab bar restored, and a reload afterwards goes straight to Home — the gate does not
+    repeat.
+  - ☐ **Step 4 — the full screen content.** Expand `src/screens/OnboardingScreen.js` (seam built in
+    step 3) into the welcome → how-it-works → streak carousel over all of `ONBOARDING_STEPS`, plus a
+    difficulty pick reusing `DIFFICULTIES`/`isValidPracticeDifficulty` (no new difficulty concept),
+    with Continue/Skip — a skip is a real answer and marks complete either way (already true as of
+    step 3, since `markComplete` fires on show), the same rule `resolveSecondaryAction()`'s prompt
+    context already enforces for interests.
   - ☐ **Step 5 — wire the pick.** The difficulty chosen in step 4 writes straight into the existing
     practice-prefs sync seam (`practicePrefsPolicy.js`/`practicePrefsSync.js`/
     `storage/practicePrefs.js`), so it's the same preference Settings' own Practice screen edits
