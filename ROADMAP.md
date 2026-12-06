@@ -364,9 +364,15 @@ Re-checked again (2026-12-05): still no DANNY TO DO item had moved, so the daily
 the backlog: **Onboarding step 3 — the navigation seam — is now also done.** `App.js` now gates the
 whole tab shell on `resolveOnboarding()`, rendering a new (deliberately minimal)
 `src/screens/OnboardingScreen.js` in its place on a first-run device, with a working "Get started"
-exit rather than a dead end. See the Onboarding entry above for the full writeup. **Next up:**
-Onboarding step 4 — expand `OnboardingScreen.js` into the full `ONBOARDING_STEPS` carousel plus the
-difficulty pick.
+exit rather than a dead end. See the Onboarding entry above for the full writeup.
+Re-checked again (2026-12-06): still no DANNY TO DO item had moved, so the daily build continued
+the backlog: **Onboarding step 4 — the full screen content — is now also done.**
+`OnboardingScreen.js` now carries the real welcome → how-it-works → streak carousel over all of
+`ONBOARDING_STEPS`, plus a fourth card — a difficulty pick reusing `DIFFICULTIES`/
+`DEFAULT_DIFFICULTY` — with progress dots, Continue/Skip (Skip ends the whole flow immediately,
+Continue reads "Get started" on the last card), deliberately not yet wired to `practicePrefs` (that's
+step 5). See the Onboarding entry above for the full writeup. **Next up:** Onboarding step 5 — wire
+the picked difficulty into the existing `practicePrefs` sync seam.
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -549,12 +555,24 @@ appetite for polish, or before a public launch:
     localStorage): a fresh load shows the welcome card with no tab bar, tapping "Get started" reveals
     Home with the tab bar restored, and a reload afterwards goes straight to Home — the gate does not
     repeat.
-  - ☐ **Step 4 — the full screen content.** Expand `src/screens/OnboardingScreen.js` (seam built in
-    step 3) into the welcome → how-it-works → streak carousel over all of `ONBOARDING_STEPS`, plus a
-    difficulty pick reusing `DIFFICULTIES`/`isValidPracticeDifficulty` (no new difficulty concept),
-    with Continue/Skip — a skip is a real answer and marks complete either way (already true as of
-    step 3, since `markComplete` fires on show), the same rule `resolveSecondaryAction()`'s prompt
-    context already enforces for interests.
+  - ☑ **Step 4 — the full screen content.** `src/screens/OnboardingScreen.js` now carries a real
+    four-card carousel: all three `ONBOARDING_STEPS` plus one more card, a difficulty pick reusing
+    `DIFFICULTIES`/`DEFAULT_DIFFICULTY` from `constants.js` (no new difficulty concept — the exact
+    catalog `PracticePrefsScreen`'s own chip row already uses). Progress dots under the card content
+    track position; `Skip` ends the whole carousel immediately from any step rather than advancing
+    one card at a time, since onboarding is only ever shown once — there's no "skip this card" state
+    worth having, matching the equal-weight Skip/Continue rule `InterestsScreen` already established.
+    `Continue` reads "Get started" on the last (difficulty) card. Deliberately **not yet wired** to
+    `practicePrefs` — the picked difficulty is tracked in local state and handed to `onContinue
+    (difficulty)`, but `App.js`'s current call site (`onContinue={() => setOnboardingActive(false)}`)
+    still ignores the argument, the same way any other arrow function ignores an extra one; step 5 is
+    the one-line change that starts reading it. Verified in a real browser (Playwright/Chromium,
+    static export, placeholder Supabase env, 390px width, cleared localStorage): stepped through all
+    four cards (dots advancing, "Step 2 of 4"/"Step 3 of 4" kickers, the difficulty card's four chips
+    with "Hard" selecting and highlighting correctly), tapped "Get started" and landed on Home with
+    the tab bar restored, confirmed a reload afterwards goes straight to Home rather than repeating
+    the carousel, and separately confirmed tapping "Skip" on the very first card also ends onboarding
+    immediately with the same no-repeat-on-reload behavior.
   - ☐ **Step 5 — wire the pick.** The difficulty chosen in step 4 writes straight into the existing
     practice-prefs sync seam (`practicePrefsPolicy.js`/`practicePrefsSync.js`/
     `storage/practicePrefs.js`), so it's the same preference Settings' own Practice screen edits
