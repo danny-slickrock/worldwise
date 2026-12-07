@@ -371,8 +371,12 @@ the backlog: **Onboarding step 4 — the full screen content — is now also don
 `ONBOARDING_STEPS`, plus a fourth card — a difficulty pick reusing `DIFFICULTIES`/
 `DEFAULT_DIFFICULTY` — with progress dots, Continue/Skip (Skip ends the whole flow immediately,
 Continue reads "Get started" on the last card), deliberately not yet wired to `practicePrefs` (that's
-step 5). See the Onboarding entry above for the full writeup. **Next up:** Onboarding step 5 — wire
-the picked difficulty into the existing `practicePrefs` sync seam.
+step 5). See the Onboarding entry above for the full writeup.
+Re-checked again (2026-12-07): still no DANNY TO DO item had moved, so the daily build continued
+the backlog: **Onboarding step 5 — wiring the picked difficulty into the existing `practicePrefs`
+sync seam — is now also done.** See the Onboarding entry above for the full writeup. **Next up:**
+Onboarding step 6 — the closing polish + a11y pass (contrast → tap targets → offline/error states
+→ transitions).
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -573,10 +577,21 @@ appetite for polish, or before a public launch:
     the tab bar restored, confirmed a reload afterwards goes straight to Home rather than repeating
     the carousel, and separately confirmed tapping "Skip" on the very first card also ends onboarding
     immediately with the same no-repeat-on-reload behavior.
-  - ☐ **Step 5 — wire the pick.** The difficulty chosen in step 4 writes straight into the existing
-    practice-prefs sync seam (`practicePrefsPolicy.js`/`practicePrefsSync.js`/
-    `storage/practicePrefs.js`), so it's the same preference Settings' own Practice screen edits
-    later, not a second source of truth.
+  - ☑ **Step 5 — wire the pick.** `App.js`'s onboarding call site no longer discards
+    `onContinue(difficulty)`'s argument. A new `handleOnboardingContinue(difficulty)` merges it into
+    the current `practicePrefs` via the existing `normalizePracticePrefs()` (so an already-valid
+    `focusRegions`/`streakGoal` pass through untouched) and applies the same sink rule
+    `handlePracticePrefsSave` already uses — `setPracticePrefs(next)` always, plus
+    `pushPracticePrefs(user, next)` only when `roundSinks(user).cloud` says there's a signed-in
+    owner for the row — before ending onboarding. It is the same preference
+    `PracticePrefsScreen`'s own chip row edits later, not a second source of truth, exactly as this
+    step called for. No new pure logic was needed (`normalizePracticePrefs()` already existed for
+    this), so there's nothing new for `test/engine.test.js` to cover; verified in a real browser
+    (Playwright/Chromium, static export, placeholder Supabase env, 390px width, cleared
+    localStorage): stepped through the four-card carousel, picked "Hard" on the difficulty card,
+    tapped "Get started", landed on Home, and confirmed `worldwise.practicePrefs.v1` in
+    localStorage now reads `{"focusRegions":[],"difficulty":"hard","streakGoal":null}` — the pick
+    actually lands in the same storage key `PracticePrefsScreen` reads and writes.
   - ☐ **Step 6 — the closing polish + a11y pass**, the same four chunks (contrast → tap targets →
     offline/error states → transitions) every milestone above used.
 - 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling (ongoing)

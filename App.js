@@ -60,7 +60,7 @@ import { isComingSoon, MARATHON_MODES } from "./src/game/questions";
 import { bestKey, recordResult, mergeBests, bestsFromRows } from "./src/game/bestTimePolicy";
 import { loadPersonalBests, savePersonalBests } from "./src/storage/personalBests";
 import { useAppliedColorScheme, useOsColorScheme } from "./src/lib/appearance";
-import { DEFAULT_PRACTICE_PREFS } from "./src/game/practicePrefsPolicy";
+import { DEFAULT_PRACTICE_PREFS, normalizePracticePrefs } from "./src/game/practicePrefsPolicy";
 import { loadPracticePrefs, savePracticePrefs } from "./src/storage/practicePrefs";
 import {
   pushPracticePrefs,
@@ -433,6 +433,17 @@ function AppShell({ osScheme }) {
     goBack();
   }
 
+  // Onboarding step 5: the difficulty picked on the carousel's last card is
+  // just an early write to this same practicePrefs seam, not a parallel
+  // setting — same sink rule as handlePracticePrefsSave, minus the goBack()
+  // since onboarding exits via setOnboardingActive(false), not the nav stack.
+  function handleOnboardingContinue(difficulty) {
+    const next = normalizePracticePrefs({ ...practicePrefs, difficulty });
+    setPracticePrefs(next);
+    if (roundSinks(user).cloud) pushPracticePrefs(user, next);
+    setOnboardingActive(false);
+  }
+
   function handleFinish(round) {
     const next = applyRoundResult(
       progress,
@@ -791,7 +802,7 @@ function AppShell({ osScheme }) {
     return (
       <SafeAreaView style={styles.safe}>
         <StatusBar style={statusBarStyle(scheme)} />
-        <OnboardingScreen onContinue={() => setOnboardingActive(false)} />
+        <OnboardingScreen onContinue={handleOnboardingContinue} />
       </SafeAreaView>
     );
   }
