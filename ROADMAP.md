@@ -374,9 +374,11 @@ Continue reads "Get started" on the last card), deliberately not yet wired to `p
 step 5). See the Onboarding entry above for the full writeup.
 Re-checked again (2026-12-07): still no DANNY TO DO item had moved, so the daily build continued
 the backlog: **Onboarding step 5 — wiring the picked difficulty into the existing `practicePrefs`
-sync seam — is now also done.** See the Onboarding entry above for the full writeup. **Next up:**
-Onboarding step 6 — the closing polish + a11y pass (contrast → tap targets → offline/error states
-→ transitions).
+sync seam — is now also done.** See the Onboarding entry above for the full writeup.
+Re-checked again (2026-12-08): still no DANNY TO DO item had moved, so the daily build continued
+the backlog: **Onboarding step 6.1 — the contrast audit — is now done, and found no bug.** See the
+Onboarding entry above for the full writeup. **Next up:** Onboarding step 6.2 — the tap-target
+audit.
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -594,6 +596,21 @@ appetite for polish, or before a public launch:
     actually lands in the same storage key `PracticePrefsScreen` reads and writes.
   - ☐ **Step 6 — the closing polish + a11y pass**, the same four chunks (contrast → tap targets →
     offline/error states → transitions) every milestone above used.
+    - ☑ **6.1 — contrast: no bug.** `OnboardingScreen` hardcodes no hex and layers no second
+      material over its `MaterialSurface name="paper"` ground — the one mechanism that caused
+      every real contrast bug found so far (`AchievementsScreen`'s level card, `HomeScreen`'s
+      kicker, both on a `dusk` material's lit corner). `paper`'s own weave tops out at 3%/2.2% ink
+      and its glow at 11%/6% brass in light/dark — nowhere near a saturated corner — and
+      `test/engine.test.js` already pins `materialInk("paper")` straight to `colors.text`, so this
+      screen behaves exactly like a plain `surface` ground for contrast purposes. Every colour on
+      screen is a token the generic ink sweep already checks against both `LIGHT_GROUNDS`/
+      `DARK_GROUNDS`: the kicker is `type.eyebrow` (`emberInk`), the title is `type.h1`'s default
+      `brand`, the tagline is `type.caption`'s `textMuted`, `skipText`/`chipText` are `colors.brand`/
+      `colors.text` on `surfaceRaised`, and `chipTextActive`/`ctaText` go through `onFill(colors.
+      brand)` on a `colors.brand` fill — the same pinned `onFill` check every other primary button
+      and active chip already relies on. No new colour combination exists outside what the generic
+      sweep already proves, so there is nothing for a screen-specific test to add. No code change
+      needed.
 - 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling (ongoing)
 - 🧪 **Ship `v0.1`** — README/screenshots, tag the release (web deploy is already live on Vercel)
 
