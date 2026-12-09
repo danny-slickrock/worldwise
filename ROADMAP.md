@@ -379,6 +379,10 @@ Re-checked again (2026-12-08): still no DANNY TO DO item had moved, so the daily
 the backlog: **Onboarding step 6.1 — the contrast audit — is now done, and found no bug.** See the
 Onboarding entry above for the full writeup. **Next up:** Onboarding step 6.2 — the tap-target
 audit.
+Re-checked again (2026-12-09): still no DANNY TO DO item had moved, so the daily build continued
+the backlog: **Onboarding step 6.2 — the tap-target audit — is now done, and found no bug.** See
+the Onboarding entry above for the full writeup. **Next up:** Onboarding step 6.3 — offline/error
+states.
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -611,6 +615,16 @@ appetite for polish, or before a public launch:
       and active chip already relies on. No new colour combination exists outside what the generic
       sweep already proves, so there is nothing for a screen-specific test to add. No code change
       needed.
+    - ☑ **6.2 — tap targets: no bug.** `OnboardingScreen` leans on padding alone for every
+      interactive element — unlike the earlier M2.5/M2.6 audits that found real bugs here, nothing
+      on this screen depends on `hitSlop` (which react-native-web's `Pressable` ignores entirely),
+      so that trap doesn't apply. Click-tested in a real browser (Playwright/Chromium, static
+      export, placeholder Supabase env, 390×844 viewport) by measuring each button's actual
+      `boundingClientRect` rather than reading the JSX: Skip and Continue/"Get started" both
+      measured 165×52, and the difficulty chips (the smallest targets on the screen, from
+      `paddingVertical: spacing(3)` + `paddingHorizontal: spacing(4)` around a short label) measured
+      no smaller than 50×48 ("All", the shortest label) — every one clears the 44px floor on both
+      axes with room to spare. No code change needed.
 - 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling (ongoing)
 - 🧪 **Ship `v0.1`** — README/screenshots, tag the release (web deploy is already live on Vercel)
 
