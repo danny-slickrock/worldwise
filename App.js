@@ -179,6 +179,13 @@ function AppShell({ osScheme }) {
   // between the write landing and the next render).
   const [onboardingCompletedAt, setOnboardingCompletedAt] = useState(null);
   const [onboardingActive, setOnboardingActive] = useState(false);
+  // True once the effect below has actually run resolveOnboarding() and
+  // settled `onboardingActive` one way or the other. Hydration and that
+  // decision land in two separate commits (the effect fires after the
+  // `hydrated` state that triggers it has already painted), so gating the
+  // splash on `hydrated` alone still let one frame of the real tab shell
+  // through between the two. See the render-time check below.
+  const [onboardingDecided, setOnboardingDecided] = useState(false);
   const onboardingMarkedRef = useRef(false);
   // Gate saving until the stored value has loaded, so we never overwrite real
   // progress with defaults during the initial async read.
@@ -378,18 +385,19 @@ function AppShell({ osScheme }) {
   useEffect(() => {
     if (!hydrated) return;
     if (onboardingMarkedRef.current) return;
+    onboardingMarkedRef.current = true;
 
     const { show, markComplete } = resolveOnboarding({
       hydrated: true,
       completedAt: onboardingCompletedAt,
     });
-    if (!markComplete) return;
-
-    onboardingMarkedRef.current = true;
-    const now = new Date().toISOString();
-    markOnboardingCompleted(now);
-    setOnboardingCompletedAt(now);
+    if (markComplete) {
+      const now = new Date().toISOString();
+      markOnboardingCompleted(now);
+      setOnboardingCompletedAt(now);
+    }
     if (show) setOnboardingActive(true);
+    setOnboardingDecided(true);
   }, [hydrated, onboardingCompletedAt]);
 
   // The globe basemap is a SETTING, not per-screen state: switching to terrain
@@ -792,6 +800,26 @@ function AppShell({ osScheme }) {
           />
         );
     }
+  }
+
+  // Onboarding step 6.3: before `loadOnboardingCompletedAt()` (and the rest
+  // of the hydration Promise.all) resolves, AND for the one render between
+  // `hydrated` landing and the effect above actually deciding whether to
+  // show onboarding, rendering the tab shell showed a first-time player
+  // their own live Home screen for a beat before the welcome screen took
+  // over — exactly the "app flashes the wrong screen" bug class M2.5/M2.4
+  // both found and fixed elsewhere. Mirrors the `!fontsLoaded` splash above:
+  // same instrument, same "a blank frame is worse" reasoning, `delay={0}`
+  // for the same reason.
+  if (!hydrated || !onboardingDecided) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <StatusBar style={statusBarStyle(scheme)} />
+        <MaterialSurface name="paper" style={styles.splash}>
+          <BrandLoader delay={0} size={72} />
+        </MaterialSurface>
+      </SafeAreaView>
+    );
   }
 
   // Onboarding takes over the whole frame, before AppChrome and the tab

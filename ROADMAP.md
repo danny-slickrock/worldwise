@@ -383,6 +383,14 @@ Re-checked again (2026-12-09): still no DANNY TO DO item had moved, so the daily
 the backlog: **Onboarding step 6.2 — the tap-target audit — is now done, and found no bug.** See
 the Onboarding entry above for the full writeup. **Next up:** Onboarding step 6.3 — offline/error
 states.
+Re-checked again (2026-12-10): still no DANNY TO DO item had moved, so the daily build continued
+the backlog: **Onboarding step 6.3 — the offline/error-states audit — is now also done, and found a
+real bug this time:** a first-time player's very first screen briefly flashed the live Home tab
+shell before the welcome card took over, because `App.js` only gated the onboarding takeover on
+`onboardingActive`, which an effect sets *after* `hydrated` has already painted. Fixed with a new
+`onboardingDecided` state and a render-time splash (reusing the same `!fontsLoaded` brand-mark
+treatment) that covers both the hydration window and that one-frame gap. See the Onboarding entry
+above for the full writeup. **Next up:** Onboarding step 6.4 — transitions.
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -625,6 +633,25 @@ appetite for polish, or before a public launch:
       `paddingVertical: spacing(3)` + `paddingHorizontal: spacing(4)` around a short label) measured
       no smaller than 50×48 ("All", the shortest label) — every one clears the 44px floor on both
       axes with room to spare. No code change needed.
+    - ☑ **6.3 — offline/error states: a real loading-flash bug, fixed.** `OnboardingScreen` itself
+      makes no network call, but `App.js`'s wiring did: the top-level render only swapped in
+      `OnboardingScreen` once `onboardingActive` flipped true, and that flip happens in an effect
+      that fires *after* `hydrated` has already painted — so for one frame (and, before that, for
+      the whole `loadOnboardingCompletedAt()`/hydration window) a first-time player's very first
+      screen was the live Home tab shell, not the welcome card. Confirmed in a real browser
+      (Playwright/Chromium, static export, placeholder Supabase env, cleared localStorage): polling
+      the rendered DOM every 16ms showed "Worldwise | 🌙 | 0 | 0 | Play a round…" (the real tab
+      shell) at ~373ms, with the Welcome card only replacing it ~20-40ms later — exactly the
+      "app flashes the wrong screen" bug class `AchievementsScreen`'s 6.4.3 and
+      `LearningPathScreen`'s `loadingResults` flag both exist to prevent, just never ported to the
+      onboarding gate itself. Fixed with a new `onboardingDecided` state, set once the onboarding
+      effect has actually run `resolveOnboarding()` (not just once `hydrated` is true), and a
+      render-time gate — `if (!hydrated || !onboardingDecided)` — that shows the same brand-mark
+      splash `!fontsLoaded` already uses (`MaterialSurface name="paper"` + `BrandLoader delay={0}`)
+      instead of the tab shell during that window. Re-verified in a real browser the same way: the
+      first-run DOM poll now goes straight from blank to the Welcome card with no Home-shell frame
+      in between, and a returning player (localStorage seeded with
+      `worldwise.onboarding.completed.v1`) still lands on Home with no stuck splash.
 - 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling (ongoing)
 - 🧪 **Ship `v0.1`** — README/screenshots, tag the release (web deploy is already live on Vercel)
 
