@@ -391,6 +391,12 @@ shell before the welcome card took over, because `App.js` only gated the onboard
 `onboardingDecided` state and a render-time splash (reusing the same `!fontsLoaded` brand-mark
 treatment) that covers both the hydration window and that one-frame gap. See the Onboarding entry
 above for the full writeup. **Next up:** Onboarding step 6.4 — transitions.
+Re-checked again (2026-12-11): still no DANNY TO DO item had moved, so the daily build closed the
+backlog item it started: **Onboarding step 6.4 — transitions — is now also done, closing out
+Onboarding (and its whole step 6 polish pass) end to end.** See the Onboarding entry above for the
+full writeup. **Next up:** with every numbered Phase 2 milestone and the whole Onboarding backlog
+item done, and no DANNY TO DO item moved, the daily build will re-check for newly unblocked Phase 2
+work and otherwise pick the next item from the Phase 1 backlog.
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -652,6 +658,20 @@ appetite for polish, or before a public launch:
       first-run DOM poll now goes straight from blank to the Welcome card with no Home-shell frame
       in between, and a returning player (localStorage seeded with
       `worldwise.onboarding.completed.v1`) still lands on Home with no stuck splash.
+    - ☑ **6.4 — transitions: done, closing out Onboarding end to end.** `OnboardingScreen` had
+      shipped with no screen-level motion — only its per-step `FadeInUp` cascades, since it was
+      built before the cross-cutting fade/rise-in-fade/settle-out convention existed. It now carries
+      the same `screenAnim`/`screenStyle` shape `CountryPageScreen`/`LearningPathScreen`/
+      `AchievementsScreen` each use: a fade/rise-in on mount, and a `finish()` that animates out
+      first and calls `onContinue(difficulty)` only once that finishes, so both Skip and the final
+      "Get started" settle before Home appears instead of cutting away instantly. The two existing
+      `FadeInUp` blocks (the per-step card content, the Skip/Continue row) now pass `rise={0}`, the
+      same convention those other screens' inner blocks follow, so the screen's own rise isn't
+      compounded with each one's. Verified in a real browser (Playwright/Chromium, static export,
+      placeholder Supabase env, 390×844, cleared localStorage): polling the DOM every ~8ms caught a
+      genuine mid-fade-in frame on mount (opacity ≈0.07) and a full fade-out-then-Home-fades-in
+      curve after tapping "Get started" on the difficulty card, landing on Home only after it
+      settled; a reload afterwards still goes straight to Home with no repeat.
 - 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling (ongoing)
 - 🧪 **Ship `v0.1`** — README/screenshots, tag the release (web deploy is already live on Vercel)
 
