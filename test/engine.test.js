@@ -154,6 +154,7 @@ import {
   heroImageWidth,
   IMAGE_WIDTH_LADDER,
 } from "../src/game/mediaPolicy";
+import { landmarksByCountry, landmarkCountryPool } from "../src/game/landmarkPool";
 import {
   contentCacheKey,
   cacheEntry,
@@ -9049,6 +9050,104 @@ check(
   "never more than GALLERY_MAX photos"
 );
 check(galleryFromMediaRows(null).length === 0, "no rows is an empty gallery");
+
+console.log("\nLandmark Quiz photo pool (Phase 1 backlog, step 1)");
+// Step 1 only: the pure row-to-pool model, not yet wired into buildOne()/
+// MODES — mirroring how Rivers/Mountains/Oceans each separated their pure
+// data model from engine wiring. There is no bundled catalog to pin here
+// (unlike those three): the "data" is whatever a future fetch of
+// content.country_media hands this, so these checks pin the SHAPE that
+// fetch's rows must satisfy instead.
+const landmarkRows = [
+  // Brazil: two approved landmarks: position 1 should lose to position 0.
+  {
+    country_code: "br",
+    kind: "landmark",
+    url: "https://example.com/corcovado.jpg",
+    title: "Christ the Redeemer",
+    position: 0,
+    status: "approved",
+    author: "A. Photographer",
+    license: "CC BY-SA 4.0",
+  },
+  {
+    country_code: "br",
+    kind: "landmark",
+    url: "https://example.com/sugarloaf.jpg",
+    title: "Sugarloaf Mountain",
+    position: 1,
+    status: "approved",
+    author: "B. Photographer",
+    license: "CC BY 4.0",
+  },
+  // Egypt: approved, but with no position — must not win over a positioned row.
+  {
+    country_code: "eg",
+    kind: "landmark",
+    url: "https://example.com/pyramids.jpg",
+    title: "Pyramids of Giza",
+    status: "approved",
+    author: "C. Photographer",
+    license: "Public domain",
+  },
+  // Peru: still pending — must not appear at all.
+  {
+    country_code: "pe",
+    kind: "landmark",
+    url: "https://example.com/machu-picchu.jpg",
+    title: "Machu Picchu",
+    position: 0,
+    status: "pending",
+    author: "D. Photographer",
+    license: "CC0",
+  },
+  // Japan: a hero row, not a landmark — must not leak into the landmark pool.
+  { country_code: "jp", kind: "hero", url: "https://example.com/fuji.jpg", status: "approved" },
+  // Greenland: a territory, not a gameplay country — even an approved
+  // landmark row here must never make it playable (PLACES vs COUNTRIES).
+  {
+    country_code: "gl",
+    kind: "landmark",
+    url: "https://example.com/icefjord.jpg",
+    title: "Ilulissat Icefjord",
+    position: 0,
+    status: "approved",
+    author: "E. Photographer",
+    license: "CC BY 4.0",
+  },
+];
+const byCountry = landmarksByCountry(landmarkRows);
+check(
+  byCountry.br?.title === "Christ the Redeemer",
+  "the lowest-position row wins when a country has more than one approved photo"
+);
+check(
+  byCountry.br?.credit === "Photo: A. Photographer / Wikimedia (CC BY-SA 4.0)",
+  "the chosen photo carries mediaPolicy's own composed credit line, not a duplicated one"
+);
+check(byCountry.eg?.title === "Pyramids of Giza", "a row with no position still resolves");
+check(!("pe" in byCountry), "a PENDING row never becomes playable");
+check(!("jp" in byCountry), "a HERO row is not a landmark — it never leaks into the pool");
+check(
+  landmarksByCountry(null) && Object.keys(landmarksByCountry(null)).length === 0,
+  "a missing rows argument resolves to an empty pool rather than throwing"
+);
+
+const landmarkPool = landmarkCountryPool(landmarkRows);
+check(
+  landmarkPool.map((c) => c.code).sort().join(",") === "br,eg",
+  "the playable pool is exactly the gameplay COUNTRIES with an approved photo — Peru (pending), " +
+    "Japan (hero, not landmark) and Greenland (a territory, not a COUNTRY) are all excluded"
+);
+check(
+  landmarkPool.find((c) => c.code === "br").photo.title === "Christ the Redeemer",
+  "each pool entry carries its resolved photo alongside the usual country fields"
+);
+check(
+  landmarkPool.find((c) => c.code === "br").name === "Brazil",
+  "...without losing the country's own name/region/etc. from COUNTRIES"
+);
+check(landmarkCountryPool([]).length === 0, "no rows at all is an empty, not a broken, pool");
 
 console.log("\nSpeed Round engine (Phase 1 backlog, step 1)");
 const sr0 = startSpeedRun(1000);

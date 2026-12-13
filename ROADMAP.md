@@ -397,6 +397,16 @@ Onboarding (and its whole step 6 polish pass) end to end.** See the Onboarding e
 full writeup. **Next up:** with every numbered Phase 2 milestone and the whole Onboarding backlog
 item done, and no DANNY TO DO item moved, the daily build will re-check for newly unblocked Phase 2
 work and otherwise pick the next item from the Phase 1 backlog.
+Re-checked again (2026-12-13): still no DANNY TO DO item had moved, so the daily build picked up
+the next item from the Phase 1 backlog: **Landmark / photo guess mode**, which now has its own
+ordered sub-checklist (see its entry above), and step 1 — the pure photo-pool model,
+`src/game/landmarkPool.js` — is done. Unlike rivers.js/mountains.js/oceans.js, this mode has no
+bundled catalog to author: a landmark photo only exists once Danny's production ingest + review
+(ADR 0006) has approved a real `content.country_media` row, so step 1 is the pure row→pool half of
+that IO boundary rather than hand-compiled data. **Next up:** Landmark step 2 — the cross-country
+fetch — followed by step 3's async-round-building decision, flagged in the sub-checklist as the
+one real architectural wrinkle this mode introduces (every other mode builds a round synchronously
+from bundled data; this is the first one that can't start until a network fetch resolves).
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -418,7 +428,43 @@ appetite for polish, or before a public launch:
   is the opposite of what the mode is for.
   The answer reveal reads both values back ("Italy 58.9m people · Tajikistan 9.5m people") — without
   it the mode is a coin flip with no payoff. Verified in a browser.
-- 🎮 **Landmark / photo guess** mode (image → country)
+- 🎮 **Landmark / photo guess** mode (image → country). Now has its own ordered sub-checklist,
+  the same "pure model first" order every milestone above used — with one real difference: there
+  is no bundled catalog to author, the way rivers.js/mountains.js/oceans.js each got one. A
+  landmark photo is a real, licensed photograph, so it only exists once Danny's production ingest
+  + human review (ADR 0006, `mediaPolicy.js`'s `GALLERY_KIND`) has approved it in
+  `content.country_media` — the same review gate that already gates the country-page gallery. So
+  step 1 here is the pure half of that IO boundary (row → pool), not a hand-authored data file.
+  - ☑ **Step 1 — the pure photo-pool model.** `src/game/landmarkPool.js`:
+    `landmarksByCountry(rows)` reshapes raw `content.country_media` rows (the same shape
+    `mediaPolicy.js`'s `galleryFromMediaRows` already reads, but spanning MANY countries rather
+    than one) into one representative photo per country — approved `kind: "landmark"` rows only,
+    lowest `position` wins, reusing `formatPhotoCredit()` rather than recomposing a credit line a
+    second time. `landmarkCountryPool(rows, countries)` narrows that to real gameplay `COUNTRIES`
+    (never `PLACES`' territories — a territory has no "which country" answer to be, the same
+    reasoning that keeps Greenland out of the Flag Guesser), each entry carrying its resolved
+    `photo`. No fetch, no engine wiring, no `MODES` entry yet — that's steps 2-3. Covered by new
+    pure tests in `test/engine.test.js` (lowest-position-wins, a positionless row still resolving,
+    a pending row never surfacing, a hero row never leaking into the landmark pool, a territory
+    row never becoming playable even when approved, and the empty/missing-input cases). `npm
+    test`/`typecheck`/`lint`/`npm run build` all green.
+  - ☐ **Step 2 — IO: fetch a sample across countries.** Unlike every other mode's `poolFor()`
+    pool, there is no synchronous bundled catalog here — the pool comes from a live
+    `content.country_media` query spanning many countries at once, which nothing in the app does
+    today (`contentSource.js`'s `fetchCountry()` is per-country). Needs a new fetch (e.g.
+    `src/storage/cloudLandmarks.js`) returning the raw rows `landmarkPool.js` expects, mocked in
+    tests the way `cloudLeaderboard.js` already is — no live Supabase reachable from this
+    environment either way.
+  - ☐ **Step 3 — engine integration, and the async wrinkle.** Every existing mode builds a round
+    synchronously from bundled data; this is the first one that cannot start until a network fetch
+    resolves. This step has to decide where that wait lives (a loading state before the round
+    opens, most likely) before `buildOne("landmark", …)`/`buildLandmarkRound()` and a `MODES.landmark`
+    entry make sense — don't skip straight to the engine wiring without settling this first.
+  - ☐ **Step 4 — UI wiring.** `QuizScreen`'s `q.type === "landmark"` prompt-media branch (a real
+    photo, not a flag/text badge) + a Home tile, plus a graceful empty/"coming soon" state for as
+    long as the approved pool stays thin (ADR 0006's pilot ingested only five countries).
+  - ☐ **Step 5 — the closing polish + a11y pass**, the same four chunks (contrast → tap targets →
+    offline/error states → transitions) every milestone above used.
 - 🎮 **Speed Round** — 60-second mixed sprint with combo multipliers. **Fully done end to end**,
   via its own ordered sub-checklist, the same "pure engine first" order every Phase 2 milestone used:
   - ☑ **Step 1 — the pure run engine.** `src/game/speedRound.js`: a 60-second countdown (not one

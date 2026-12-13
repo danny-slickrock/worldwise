@@ -151,6 +151,12 @@ src/
   game/mediaPolicy.js      # PURE country photos: Wikidata P18 → Commons title, licence extraction,
                            #   Storage key/URL derivation, the credit line, and the transform-URL
                            #   ladder. Imported by BOTH the Node ingest script and the app
+  game/landmarkPool.js     # PURE Phase 1 backlog, Landmark Quiz step 1: raw content.country_media
+                           #   rows (spanning many countries) → one representative photo per
+                           #   country, approved+landmark rows only, lowest position wins, narrowed
+                           #   to real gameplay COUNTRIES (never a PLACES territory). The pure half
+                           #   of the row→pool IO boundary; the fetch and the engine/UI wiring are
+                           #   later steps
   game/brandMark.js        # PURE geometry for the compass mark: star points, ring, the
                            #   orthographic graticule, the three tones, and the kit's
                            #   level-of-detail rule. Shared by the RN component AND the Node
