@@ -310,6 +310,12 @@ src/
                            #   M2.6 step 5.3 adds fetchDailyLeaderboard(user, dayKeyString,
                            #   client), the same shape over public.leaderboard_daily, filtered
                            #   to the CALLER's own dayKey() — never a server-side "today"
+  storage/cloudLandmarks.js # Phase 1 backlog, Landmark Quiz step 2: fetchLandmarkMedia(client) —
+                           #   the first fetch spanning MANY countries at once rather than one
+                           #   (contentSource.js's fetchCountry() is per-country). Public content,
+                           #   no signed-in user required; returns the raw content.country_media
+                           #   rows landmarkPool.js's landmarksByCountry()/landmarkCountryPool()
+                           #   expect. No engine/UI wiring yet — that's steps 3-4
   components/QuizScreen.js  # One reusable quiz surface powering every mode
   components/WorldMap.js    # Flat tappable world map. SUPERSEDED by GlobeMap for the Country
                            #   Locator (M2.3.7 step 2); kept until the globe is checked on a device

@@ -407,6 +407,18 @@ that IO boundary rather than hand-compiled data. **Next up:** Landmark step 2 �
 fetch — followed by step 3's async-round-building decision, flagged in the sub-checklist as the
 one real architectural wrinkle this mode introduces (every other mode builds a round synchronously
 from bundled data; this is the first one that can't start until a network fetch resolves).
+Re-checked again (2026-12-14): still no DANNY TO DO item had moved, so the daily build continued
+the backlog item it's on: **Landmark step 2 — the cross-country fetch — is now done.**
+`src/storage/cloudLandmarks.js`'s `fetchLandmarkMedia(client)` is the IO half of step 1's row→pool
+boundary — a `content.country_media` query over `kind = 'landmark'` spanning every country in one
+request, public (no signed-in user needed, mirroring `contentSource.js` rather than
+`cloudLeaderboard.js`'s signed-in-only shape), returning `{ rows, error }` and never throwing.
+Like every other file that imports `lib/supabase.js`, it can't be exercised under
+`test/engine.test.js`'s tsx runner (no React Native), so it carries no new pure test — it'll be
+verified in a real browser once step 4 gives it a screen to render against. **Next up:** step 3 —
+the async-round-building decision this mode's live fetch forces (every other mode builds
+synchronously from bundled data) — before `buildOne("landmark", …)`/`buildLandmarkRound()`/
+`MODES.landmark` make sense to wire in.
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -448,13 +460,17 @@ appetite for polish, or before a public launch:
     a pending row never surfacing, a hero row never leaking into the landmark pool, a territory
     row never becoming playable even when approved, and the empty/missing-input cases). `npm
     test`/`typecheck`/`lint`/`npm run build` all green.
-  - ☐ **Step 2 — IO: fetch a sample across countries.** Unlike every other mode's `poolFor()`
-    pool, there is no synchronous bundled catalog here — the pool comes from a live
-    `content.country_media` query spanning many countries at once, which nothing in the app does
-    today (`contentSource.js`'s `fetchCountry()` is per-country). Needs a new fetch (e.g.
-    `src/storage/cloudLandmarks.js`) returning the raw rows `landmarkPool.js` expects, mocked in
-    tests the way `cloudLeaderboard.js` already is — no live Supabase reachable from this
-    environment either way.
+  - ☑ **Step 2 — IO: fetch a sample across countries.** `src/storage/cloudLandmarks.js`'s
+    `fetchLandmarkMedia(client)`: a `content.country_media` query over `kind = 'landmark'`,
+    spanning every country in one request rather than `contentSource.js`'s per-country shape.
+    Public content, like `contentSource.js` — no signed-in user required, since `content.*` grants
+    `select` to `anon` and `authenticated` alike; RLS already narrows the result to approved rows
+    (the kind filter alone keeps a hero row out of a landmark fetch). Returns `{ rows, error }`,
+    never throws, same convention as `fetchRoundResults()`. No test addition: like
+    `cloudLeaderboard.js`/`contentSource.js`, it imports `lib/supabase.js` (React Native's URL
+    polyfill + AsyncStorage), which `test/engine.test.js` cannot import under tsx — these IO files
+    are verified in a real browser instead, once step 4 gives this one something to render against.
+    No engine wiring yet — that's step 3.
   - ☐ **Step 3 — engine integration, and the async wrinkle.** Every existing mode builds a round
     synchronously from bundled data; this is the first one that cannot start until a network fetch
     resolves. This step has to decide where that wait lives (a loading state before the round
