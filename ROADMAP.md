@@ -419,6 +419,21 @@ verified in a real browser once step 4 gives it a screen to render against. **Ne
 the async-round-building decision this mode's live fetch forces (every other mode builds
 synchronously from bundled data) — before `buildOne("landmark", …)`/`buildLandmarkRound()`/
 `MODES.landmark` make sense to wire in.
+Re-checked again (2026-12-15): still no DANNY TO DO item had moved, so the daily build continued
+the backlog item it's on: **Landmark step 3 — engine integration, and the async wrinkle — is now
+done.** The decision: `buildRound()`/`buildOne()` stay exactly as pure and synchronous as every
+other mode, so `buildLandmarkRound(pool, count, tier)` takes the pool already fetched and shaped
+(step 1/2's `landmarkCountryPool()`) as a plain argument rather than reaching for the network
+itself; the fetch and its loading state are entirely the caller's job. `buildOne("landmark", …)`
+rides the resolved photo through as `q.country.photo`, reusing the existing `country: target`
+convention rather than inventing a field, and a short approved pool (ADR 0006's pilot covers five
+countries) repeats to fill a round the same way `buildOceanRound()` already does for OCEANS' four
+entries. Deliberately not wired into `buildRound()`'s mode switch, and no `MODES.landmark` entry
+yet — both would need either a parameter `buildRound()`'s other callers don't have, or a Home tile
+before `QuizScreen` can render one, which is step 4's job. See the Landmark entry above for the
+full writeup. **Next up:** Landmark step 4 — UI wiring (`QuizScreen`'s photo prompt-media branch,
+a `MODES.landmark` entry + Home tile, and a graceful empty state for as long as the approved pool
+stays thin).
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -471,11 +486,23 @@ appetite for polish, or before a public launch:
     polyfill + AsyncStorage), which `test/engine.test.js` cannot import under tsx — these IO files
     are verified in a real browser instead, once step 4 gives this one something to render against.
     No engine wiring yet — that's step 3.
-  - ☐ **Step 3 — engine integration, and the async wrinkle.** Every existing mode builds a round
-    synchronously from bundled data; this is the first one that cannot start until a network fetch
-    resolves. This step has to decide where that wait lives (a loading state before the round
-    opens, most likely) before `buildOne("landmark", …)`/`buildLandmarkRound()` and a `MODES.landmark`
-    entry make sense — don't skip straight to the engine wiring without settling this first.
+  - ☑ **Step 3 — engine integration, and the async wrinkle.** Settled the one real decision this
+    mode forces: `buildRound()`/`buildOne()` stay exactly as pure and synchronous as every other
+    mode — no network import enters `game/questions.js`. `buildOne("landmark", target, tier)`
+    (`target` a `landmarkPool.js` entry) rides the resolved photo through as `q.country.photo`,
+    reusing the `country: target` convention every other branch already uses rather than inventing
+    a new field. `buildLandmarkRound(pool, count, tier)` takes that pool ALREADY fetched and shaped
+    — mirroring `buildOceanRound()`'s repeat-to-fill for a short catalog, since ADR 0006's pilot
+    covers only five countries, and returning `[]` outright for an empty pool rather than
+    fabricating a question. Deliberately NOT wired into `buildRound()`'s mode switch and no
+    `MODES.landmark` entry yet, for the same reason: this function needs the fetched pool as an
+    argument `buildRound()`'s signature has no slot for, and the fetch + its loading state belong
+    entirely to the caller — exactly where `buildDaily()`/`buildCountryRound()` already bypass
+    `buildRound()` the same way. That caller is `QuizScreen`, step 4's job, not this one's. Covered
+    by new pure tests in `test/engine.test.js` (a short pool fills a full round, every question
+    draws only from the fetched pool, the photo rides through with no new field, an empty/missing
+    pool returns `[]` rather than crashing or looping, and `MODES.landmark` is confirmed absent
+    until step 4). `npm test`/`typecheck`/`lint`/`npm run build` all green.
   - ☐ **Step 4 — UI wiring.** `QuizScreen`'s `q.type === "landmark"` prompt-media branch (a real
     photo, not a flag/text badge) + a Home tile, plus a graceful empty/"coming soon" state for as
     long as the approved pool stays thin (ADR 0006's pilot ingested only five countries).

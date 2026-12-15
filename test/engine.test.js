@@ -24,6 +24,7 @@ import {
   buildDaily,
   buildSpeedStream,
   buildCountryRound,
+  buildLandmarkRound,
   MODES,
   poolFor,
   COMING_SOON_MODES,
@@ -9148,6 +9149,46 @@ check(
   "...without losing the country's own name/region/etc. from COUNTRIES"
 );
 check(landmarkCountryPool([]).length === 0, "no rows at all is an empty, not a broken, pool");
+
+console.log("\nLandmark Quiz engine integration (Phase 1 backlog, step 3)");
+// `landmarkPool` above (br, eg) is exactly the kind of short pool this step
+// has to fill a full ROUND_LENGTH round from, the same way OCEANS' four
+// entries already force buildOceanRound() to repeat.
+const landmarkRound = buildLandmarkRound(landmarkPool, ROUND_LENGTH);
+check(landmarkRound.length === ROUND_LENGTH, "a short approved pool still fills a full round");
+check(
+  landmarkRound.every((q) => q.type === "landmark" && q.options.length === OPTIONS_PER_QUESTION),
+  "every question has four options"
+);
+check(
+  landmarkRound.every((q) => q.options.includes(q.correct)),
+  "the correct country is always among the options"
+);
+check(
+  landmarkRound.every((q) => new Set(q.options).size === q.options.length),
+  "no question repeats a country name across its own options"
+);
+check(
+  landmarkRound.every((q) => ["br", "eg"].includes(q.country.code)),
+  "every question's country comes from the fetched pool, not the wider COUNTRIES list"
+);
+check(
+  landmarkRound.every((q) => q.country.photo && typeof q.country.photo.url === "string"),
+  "the resolved photo rides through as q.country.photo — no separate field was invented"
+);
+check(
+  new Set(landmarkRound.map((q) => q.country.code)).size === 2,
+  "a 2-country pool is actually exercised across the repeated round, not just one country"
+);
+check(
+  buildLandmarkRound([], ROUND_LENGTH).length === 0,
+  "an empty pool (nothing approved yet) returns an empty round rather than a fabricated one"
+);
+check(
+  buildLandmarkRound(null, ROUND_LENGTH).length === 0,
+  "a missing pool is handled the same way as an empty one"
+);
+check(MODES.landmark === undefined, "no MODES entry yet — that's step 4's UI wiring, not this step's engine work");
 
 console.log("\nSpeed Round engine (Phase 1 backlog, step 1)");
 const sr0 = startSpeedRun(1000);

@@ -555,6 +555,27 @@ function buildOne(type, target, tier = null) {
       options: shuffle([correct.name, ...distractors]),
     };
   }
+  if (type === "landmark") {
+    // Phase 1 backlog, Landmark step 3: `target` is a landmarkPool.js entry —
+    // a COUNTRIES record plus a resolved `photo` ({url, title, credit}) for
+    // one approved landmark image (game/landmarkPool.js's
+    // landmarkCountryPool()). The photo needs no new field here: `country:
+    // target` already carries every other per-country fact through this way,
+    // so it rides as `q.country.photo` — the same place QuizScreen already
+    // reads `q.country.name`/`q.country.code` for every other mode.
+    const distractors = sample(
+      COUNTRIES.filter((c) => c.code !== target.code),
+      DISTRACTORS
+    ).map((c) => c.name);
+    return {
+      type,
+      country: target,
+      prompt: "Which country is this a landmark of?",
+      correct: target.name,
+      options: shuffle([target.name, ...distractors]),
+      ...typedAnswer(tier, COUNTRY_NAMES),
+    };
+  }
   // flag & shape both ask "which country?"
   const distractors = sample(
     COUNTRIES.filter((c) => c.code !== target.code),
@@ -780,6 +801,36 @@ function buildOceanRound(count, tier = null) {
   const filled = [];
   while (filled.length < count) filled.push(...shuffle(OCEANS));
   return filled.slice(0, count).map((o) => buildOne("ocean", o, tier));
+}
+
+// Phase 1 backlog, Landmark step 3: a round of landmark-photo questions —
+// the first mode whose catalog is neither bundled (RIVERS/MOUNTAIN_RANGES/
+// OCEANS) nor all of COUNTRIES, but whatever content.country_media rows a
+// network fetch resolved. That is the async wrinkle this step has to settle,
+// and the answer is: buildRound()/buildOne() stay exactly as pure and
+// synchronous as every other mode — this function takes `pool` already
+// fetched and shaped (game/landmarkPool.js's landmarkCountryPool()) rather
+// than reaching for the network itself. The fetch and whatever loading state
+// covers the wait are entirely the caller's job (QuizScreen, step 4), the
+// same way buildDaily()/buildCountryRound() are called directly instead of
+// through buildRound()'s mode switch — this is deliberately NOT wired into
+// buildRound() either, for the same reason: it needs an argument (the
+// fetched pool) buildRound()'s signature has no slot for, and threading one
+// through would make every other mode's call site carry a parameter that
+// means nothing to it.
+//
+// The approved pool will stay short for a long while (ADR 0006's pilot
+// covers five countries), so — mirroring buildOceanRound() just above — a
+// non-empty pool repeats to fill a full-length round rather than handing
+// back a short one. An EMPTY pool (nothing approved yet, or the fetch
+// failed) returns an empty array: there is nothing to repeat, and the
+// caller's empty/"coming soon" state (step 4) is what covers that, not a
+// fabricated question.
+export function buildLandmarkRound(pool, count, tier = null) {
+  if (!Array.isArray(pool) || pool.length === 0) return [];
+  const filled = [];
+  while (filled.length < count) filled.push(...shuffle(pool));
+  return filled.slice(0, count).map((c) => buildOne("landmark", c, tier));
 }
 
 // A round of pair comparisons, cycling the metrics so one round asks about
