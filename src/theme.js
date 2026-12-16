@@ -218,6 +218,12 @@ export const modeAccents = {
   // open ocean is the deepest, bluest water in the catalog rather than a
   // river's or a coastline's.
   ocean: "#1A3450",
+  // Phase 1 backlog, Landmark Quiz step 4. An ember/brass tint rather than a
+  // new hue, warmed toward clay/terracotta — distinct from currency's
+  // olive-gold, language's rust, higherLower's orange-brown and mountain's
+  // granite (the other four ember-family tints), and the thematic fit for a
+  // photograph: a sepia warmth none of the catalog's other tiles reach for.
+  landmark: "#7A5234",
   // The two pro marathons (M2.12 steps 7-8). Both deepened the same way every
   // other mode accent is, because each carries a body-size label on parchment
   // and a raw brand tint measures 4.28:1.

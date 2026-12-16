@@ -7020,10 +7020,11 @@ const EXPECTED_PRO_GAMES = [
   "river",
   "mountain",
   "ocean",
+  "landmark",
 ];
 check(
   JSON.stringify(PRO_MODES) === JSON.stringify(EXPECTED_PRO_GAMES),
-  "Pro is Capital Reverse, Higher or Lower, the two marathons and M2.7's eight games"
+  "Pro is Capital Reverse, Higher or Lower, the two marathons, M2.7's eight games and Landmark Quiz"
 );
 check(MODE_TIERS.higherLower === "pro", "Higher or Lower moved to Pro");
 check(
@@ -9188,7 +9189,20 @@ check(
   buildLandmarkRound(null, ROUND_LENGTH).length === 0,
   "a missing pool is handled the same way as an empty one"
 );
-check(MODES.landmark === undefined, "no MODES entry yet — that's step 4's UI wiring, not this step's engine work");
+console.log("\nLandmark Quiz UI wiring (Phase 1 backlog, step 4)");
+check(
+  MODES.landmark != null && MODES.landmark.title === "Landmark Quiz",
+  "the MODES entry step 3 deliberately left out now exists"
+);
+check(
+  !isComingSoon("landmark"),
+  "unlike the six hand-compiled games, Landmark carries no comingSoon flag — its photos are real, not invented"
+);
+check(MODE_TIERS.landmark === "pro", "Landmark Quiz is a Pro game, the same slot as every mode since the free four");
+check(
+  typeof modeAccents.landmark === "string" && modeAccents.landmark !== modeAccents.mountain,
+  "landmark gets its own accent, distinct from the other ember-family tints"
+);
 
 console.log("\nSpeed Round engine (Phase 1 backlog, step 1)");
 const sr0 = startSpeedRun(1000);

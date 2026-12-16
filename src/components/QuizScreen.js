@@ -27,7 +27,7 @@ import {
 } from "../theme";
 import Container from "./Container";
 import FadeInUp, { staggerDelay } from "./FadeInUp";
-import { MODES, buildRound, buildDaily, buildCountryRound } from "../game/questions";
+import { MODES, buildRound, buildDaily, buildCountryRound, buildLandmarkRound } from "../game/questions";
 import { tierFor, effectiveTier } from "../data/difficulties";
 import { matchAnswerAccepting, isCorrectAnswer } from "../game/answerMatch";
 import TypeAnswer from "./TypeAnswer";
@@ -47,6 +47,10 @@ import {
 import { correctHaptic, wrongHaptic } from "../haptics";
 import { playCorrectTone, playWrongTone } from "../audio/sound";
 import CountryOutline from "./CountryOutline";
+import CountryPhoto from "./CountryPhoto";
+import Skeleton from "./Skeleton";
+import { fetchLandmarkMedia } from "../storage/cloudLandmarks";
+import { landmarkCountryPool } from "../game/landmarkPool";
 import GlobeMap from "./GlobeMap";
 import BasemapToggle from "./BasemapToggle";
 import CompassMark from "./CompassMark";
@@ -102,14 +106,44 @@ export default function QuizScreen({
   personalBests = null,
 }) {
   const meta = MODES[mode];
+
+  // Landmark step 4: the one mode whose pool comes from a live fetch rather
+  // than bundled data (see landmarkPool.js/cloudLandmarks.js). `null` means
+  // "still loading" — distinct from an empty array, which means the fetch
+  // resolved and found nothing approved yet — so the render below can tell
+  // the two apart and show a skeleton rather than a premature empty state.
+  const [landmarkPool, setLandmarkPool] = useState(null);
+  const [landmarkError, setLandmarkError] = useState(null);
+  useEffect(() => {
+    if (mode !== "landmark") return undefined;
+    let alive = true;
+    fetchLandmarkMedia().then(({ rows, error }) => {
+      if (!alive) return;
+      setLandmarkPool(landmarkCountryPool(rows));
+      setLandmarkError(error);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [mode]);
+
   const questions = useMemo(() => {
     if (mode === "daily") return buildDaily();
     // A country round is the one mode whose questions depend on something other
     // than the mode itself, so it takes the subject rather than the difficulty
     // tier — "hard mode Brazil" isn't a thing; Brazil is the whole pool.
     if (mode === "country") return countryCode ? buildCountryRound(countryCode) : [];
+    // Landmark: buildRound()/buildOne() stay synchronous for every mode, so
+    // this takes the pool the effect above already fetched and shaped rather
+    // than reaching for the network itself. Still loading (null) reads the
+    // same as nothing approved (empty array) here — both return no
+    // questions — because the render below is what tells a spinner-shaped
+    // wait apart from a genuine "nothing to play yet".
+    if (mode === "landmark") {
+      return landmarkPool ? buildLandmarkRound(landmarkPool, roundLength, tier) : [];
+    }
     return buildRound(mode, difficulty, roundLength, { tier, only, regions });
-  }, [mode, difficulty, countryCode, tier, only, regions, roundLength]);
+  }, [mode, difficulty, countryCode, tier, only, regions, roundLength, landmarkPool]);
   const difficultyLabel = DIFFICULTIES.find((d) => d.key === difficulty)?.label;
   // What the player PICKED, not what the round fell back to — a tier whose
   // interaction isn't built yet still reads as the tier they chose, because
@@ -489,6 +523,54 @@ export default function QuizScreen({
       setIdx((i) => i + 1);
       setPicked(null);
     }
+  }
+
+  // Landmark step 4: the one mode that can still have NOTHING to show once
+  // its fetch resolves — the approved pool stays thin for a long while (ADR
+  // 0006's pilot covers five countries), and production ingest/review hasn't
+  // run at all yet. Neither case is a crash: a loading skeleton while the
+  // fetch is in flight, and a graceful "coming soon" card once it resolves
+  // empty, with the same exit affordance every other quiz has.
+  if (mode === "landmark" && questions.length === 0) {
+    const landmarkLoading = landmarkPool === null;
+    return (
+      <View style={styles.wrap}>
+        <View style={styles.topBar}>
+          <Pressable onPress={onExit} hitSlop={12}>
+            <Text style={styles.exit}>✕</Text>
+          </Pressable>
+        </View>
+        <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+          <Container>
+            {landmarkLoading ? (
+              <View style={styles.landmarkLoadingWrap}>
+                <Skeleton width="100%" height={240} radius={radius.sheet} />
+                <Skeleton width="70%" height={18} style={styles.landmarkLoadingLine} />
+              </View>
+            ) : (
+              <View style={styles.landmarkEmptyWrap}>
+                <View style={styles.landmarkEmptyGlyph}>
+                  <Text style={styles.landmarkEmptyGlyphText}>{meta.icon}</Text>
+                </View>
+                <Text style={styles.landmarkEmptyTitle}>Landmark Quiz is still warming up</Text>
+                <Text style={styles.landmarkEmptyText}>
+                  {landmarkError
+                    ? "Couldn't reach the photo library just now — try again in a bit."
+                    : "No approved landmark photos yet. Check back once a few more have been reviewed."}
+                </Text>
+                <Pressable
+                  onPress={onExit}
+                  style={[styles.landmarkEmptyButton, { backgroundColor: meta.accent }]}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.landmarkEmptyButtonText}>Back to Play</Text>
+                </Pressable>
+              </View>
+            )}
+          </Container>
+        </ScrollView>
+      </View>
+    );
   }
 
   if (done) {
@@ -873,6 +955,25 @@ export default function QuizScreen({
                       <Text style={styles.capitalName}>{q.ocean}</Text>
                     </View>
                   )}
+                  {/* Landmark Quiz step 4: the one mode whose prompt media is a
+                      real photograph rather than a flag or a text badge.
+                      CountryPhoto already owns every guarantee a licensed
+                      photo needs (reserved aspect ratio, a theme-toned
+                      placeholder, the transform-URL fallback, and the
+                      credit line CC BY/BY-SA require) — reusing it here is
+                      the same discipline as reusing TypeAnswer below rather
+                      than growing a second answer surface. `title` is
+                      deliberately omitted: the landmark's own name would
+                      hand the answer to anyone who recognises it by name
+                      rather than by sight. */}
+                  {q.type === "landmark" && (
+                    <CountryPhoto
+                      hero={q.country.photo}
+                      name="this landmark"
+                      aspect={4 / 3}
+                      style={styles.landmarkPhoto}
+                    />
+                  )}
                 </View>
 
                 {/* The answer surface. Branches on the QUESTION's own shape —
@@ -1063,6 +1164,11 @@ const styles = themed(() =>
     prompt: { ...type.h2, fontSize: 24, lineHeight: 30, marginBottom: spacing(5) },
 
     media: { alignItems: "center", justifyContent: "center", marginBottom: spacing(6) },
+    // CountryPhoto's own `wrap` adds its own marginBottom — zeroed here since
+    // `.media` above already provides the gap before the answer surface, and
+    // capped narrower than the full column so a landscape photo reads as a
+    // framed subject rather than stretching edge to edge.
+    landmarkPhoto: { width: "100%", maxWidth: 420, marginBottom: 0 },
     flag: {
       width: 260,
       height: 164,
@@ -1183,6 +1289,39 @@ const styles = themed(() =>
       ...elevation(2),
     },
     nextBtnText: { color: colors.onFill, fontSize: 17, letterSpacing: 0.4 },
+
+    // Landmark step 4: the loading skeleton and the "coming soon" empty
+    // state, shown in place of the ordinary question body when the fetched
+    // pool is still null or resolves with nothing approved.
+    landmarkLoadingWrap: { marginTop: spacing(6) },
+    landmarkLoadingLine: { marginTop: spacing(4) },
+    landmarkEmptyWrap: { alignItems: "center", paddingTop: spacing(10), paddingBottom: spacing(6) },
+    landmarkEmptyGlyph: {
+      width: 64,
+      height: 64,
+      borderRadius: radius.pill,
+      backgroundColor: colors.surfaceSunken,
+      alignItems: "center",
+      justifyContent: "center",
+      marginBottom: spacing(4),
+    },
+    landmarkEmptyGlyphText: { fontSize: 24, color: colors.textMuted },
+    landmarkEmptyTitle: { ...type.h3, textAlign: "center", marginBottom: spacing(2) },
+    landmarkEmptyText: {
+      ...type.body,
+      color: colors.textSecondary,
+      textAlign: "center",
+      lineHeight: 22,
+      marginBottom: spacing(6),
+    },
+    landmarkEmptyButton: {
+      ...constrain.action,
+      borderRadius: radius.sheet,
+      paddingVertical: spacing(4),
+      alignItems: "center",
+      ...elevation(2),
+    },
+    landmarkEmptyButtonText: { color: colors.onFill, fontSize: 17, letterSpacing: 0.4 },
 
     resultWrap: { flex: 1, backgroundColor: "transparent" },
     resultContent: { alignItems: "center", padding: spacing(5), paddingBottom: spacing(12) },

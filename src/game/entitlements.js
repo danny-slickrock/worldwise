@@ -63,6 +63,12 @@ export const MODE_TIERS = {
   river: "pro",
   mountain: "pro",
   ocean: "pro",
+  // Phase 1 backlog, Landmark Quiz. A new bonus game, same commercial slot
+  // as every mode added since the free four — unlike the six above, its
+  // content is real, licensed photography (ADR 0006), never hand-compiled,
+  // so it carries no `comingSoon` flag in MODES even while the approved pool
+  // stays thin.
+  landmark: "pro",
 };
 
 // The two lists, derived rather than retyped. A mode added to MODE_TIERS shows

@@ -201,6 +201,21 @@ export const MODES = {
     icon: "O",
     accent: modeAccents.ocean,
   },
+  // Phase 1 backlog, Landmark Quiz step 4. Deliberately carries no
+  // `comingSoon` flag, unlike the six games just above: those wait on a
+  // SOURCED content pass because their facts were hand-compiled, but a
+  // landmark photo is real, licensed photography that only exists once
+  // Danny's production ingest + human review (ADR 0006) has approved it —
+  // never invented. The approved pool staying thin is a data-availability
+  // problem QuizScreen's own empty state covers, not a reason to gate the
+  // tile.
+  landmark: {
+    key: "landmark",
+    title: "Landmark Quiz",
+    blurb: "Name the country from this landmark",
+    icon: "L",
+    accent: modeAccents.landmark,
+  },
   // Not offered on Home: a country round is meaningless without a country, so
   // it is only ever reached from a country page's "Play with …" button, which
   // supplies one. MODES still carries it because QuizScreen reads its title and

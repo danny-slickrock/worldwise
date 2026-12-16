@@ -434,6 +434,24 @@ before `QuizScreen` can render one, which is step 4's job. See the Landmark entr
 full writeup. **Next up:** Landmark step 4 — UI wiring (`QuizScreen`'s photo prompt-media branch,
 a `MODES.landmark` entry + Home tile, and a graceful empty state for as long as the approved pool
 stays thin).
+Re-checked again (2026-12-16): still no DANNY TO DO item had moved, so the daily build closed the
+backlog item it's on: **Landmark step 4 — UI wiring — is now done, closing out the mode end to
+end except for its own closing polish pass.** `QuizScreen` fetches the approved pool on mount and
+feeds it to step 3's `buildLandmarkRound()`; its `q.type === "landmark"` prompt media reuses
+`CountryPhoto` wholesale (the reserved aspect ratio, placeholder, transform-URL fallback and
+mandatory credit line the country-page hero/gallery already carry) rather than a fourth hand-rolled
+image treatment, deliberately omitting the landmark's own title so it can't hand the answer to
+someone who recognises it by name. `MODES.landmark` joins the catalog with no `comingSoon` flag —
+its photos are real, reviewed photography, never invented, so the gate on it is data availability —
+and `entitlements.js` slots it into Home's Pro grid after Ocean Quiz with its own terracotta accent.
+Because the approved pool is genuinely empty in production right now (the DANNY TO DO ingest/review
+commands below haven't run), the empty/loading states are load-bearing rather than cosmetic: a
+`Skeleton` frame while the fetch is in flight, and a themed "still warming up" card once it resolves
+with nothing approved — worded differently from a fetch failure, so a reviewer can tell "nothing
+ingested yet" from "the network is down." See the Landmark entry above for the full writeup,
+including the three real-browser passes (populated pool, empty-fetch, and failed-fetch) that
+verified it. **Next up:** Landmark step 5 — the closing polish + a11y pass (contrast → tap targets
+→ offline/error states → transitions), the same four chunks every milestone above used.
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -503,9 +521,34 @@ appetite for polish, or before a public launch:
     draws only from the fetched pool, the photo rides through with no new field, an empty/missing
     pool returns `[]` rather than crashing or looping, and `MODES.landmark` is confirmed absent
     until step 4). `npm test`/`typecheck`/`lint`/`npm run build` all green.
-  - ☐ **Step 4 — UI wiring.** `QuizScreen`'s `q.type === "landmark"` prompt-media branch (a real
-    photo, not a flag/text badge) + a Home tile, plus a graceful empty/"coming soon" state for as
-    long as the approved pool stays thin (ADR 0006's pilot ingested only five countries).
+  - ☑ **Step 4 — UI wiring.** `QuizScreen` now fetches on mount (`landmarkPool` state, `null` while
+    loading, distinct from an empty array once the fetch resolves with nothing approved), feeds
+    `buildLandmarkRound()` from step 3, and gets a `q.type === "landmark"` prompt-media branch that
+    reuses `CountryPhoto` wholesale — the same reserved-aspect-ratio frame, theme-toned placeholder,
+    transform-URL fallback and mandatory credit line the country-page hero and gallery already lean
+    on, rather than a fourth hand-rolled image treatment. `title` is deliberately left unset: the
+    landmark's own name (e.g. "Christ the Redeemer") would hand the answer to anyone who recognises
+    it by name rather than by sight, the same reasoning that keeps a capital's own country name off
+    Capital Quiz's prompt. `MODES.landmark` joins the catalog carrying no `comingSoon` flag — unlike
+    the six hand-compiled games above it, a landmark photo is real, licensed photography that only
+    exists once Danny's review has approved it (ADR 0006), never invented, so the gate on it is data
+    availability, not content integrity — and `entitlements.js`'s `MODE_TIERS.landmark = "pro"` slots
+    it into Home's Pro grid automatically, after Ocean Quiz, with its own accent (`theme.js`'s
+    `modeAccents.landmark`, a clay/terracotta tint of the ember family — distinct from mountain's
+    granite, language's rust and higherLower's orange-brown). The one real design decision: since the
+    approved pool is expected to be empty in production right now (the DANNY TO DO ingest/review
+    commands haven't run yet), a thin-or-empty pool is a first-class state, not an afterthought — a
+    `Skeleton`-based loading frame while the fetch is in flight, and a themed "Landmark Quiz is still
+    warming up" card (with the same `onExit` affordance every quiz has) once it resolves empty,
+    wording a genuine empty pool apart from a failed fetch rather than collapsing both into one
+    generic error. Covered by new pure tests (the MODES entry exists, carries no `comingSoon`, is
+    catalogued Pro, and gets its own accent) plus three real-browser passes (Playwright/Chromium,
+    static export, placeholder Supabase env): the Home tile renders with its own terracotta accent,
+    "PRO" rather than "SOON"; with the fetch mocked to return approved rows, a real question renders
+    the photo, the credit line, four distinct correct-inclusive options, and the usual right/wrong
+    marks plus a "Why it matters" card on answering; and with the fetch mocked to a network failure
+    versus a genuine empty array, the two empty states show their own distinct copy. `npm test`/
+    `typecheck`/`lint`/`npm run build` all green.
   - ☐ **Step 5 — the closing polish + a11y pass**, the same four chunks (contrast → tap targets →
     offline/error states → transitions) every milestone above used.
 - 🎮 **Speed Round** — 60-second mixed sprint with combo multipliers. **Fully done end to end**,
