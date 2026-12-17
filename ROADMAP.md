@@ -452,6 +452,11 @@ ingested yet" from "the network is down." See the Landmark entry above for the f
 including the three real-browser passes (populated pool, empty-fetch, and failed-fetch) that
 verified it. **Next up:** Landmark step 5 — the closing polish + a11y pass (contrast → tap targets
 → offline/error states → transitions), the same four chunks every milestone above used.
+Re-checked again (2026-12-17): still no DANNY TO DO item had moved, so the daily build continued
+the backlog item it's on: **Landmark step 5 now has its own ordered sub-checklist (5.1 contrast →
+5.2 tap targets → 5.3 offline/error states → 5.4 transitions), and 5.1 — the contrast audit — is
+done, and found no bug.** See the Landmark entry above for the full writeup. **Next up:** Landmark
+step 5.2 — the tap-target audit.
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -551,6 +556,25 @@ appetite for polish, or before a public launch:
     `typecheck`/`lint`/`npm run build` all green.
   - ☐ **Step 5 — the closing polish + a11y pass**, the same four chunks (contrast → tap targets →
     offline/error states → transitions) every milestone above used.
+    - ☑ **5.1 — contrast: no bug.** Every Landmark-specific surface turned out to be either an
+      already-pinned generic token or a reused pattern from an existing screen, not a novel
+      composition the way `AchievementsScreen`'s dusk-corner eyebrow (M2.5 6.4.1) or the Daily
+      result card's hardcoded `onFill` (M2.6 6.5.1) were. The empty-state button
+      (`landmarkEmptyButtonText`, `colors.onFill` on `backgroundColor: meta.accent`) is the exact
+      shape `test/engine.test.js`'s `modeAccents` sweep already pins at body contrast for every
+      mode, `landmark` included, in both schemes (the `for (const [mode, fill] of
+      Object.entries(modeAccents))` loops against `onFill(fill)`, light-mode and
+      `setActiveScheme("dark")`). The empty-state glyph circle (`landmarkEmptyGlyphText`,
+      `colors.textMuted` on `backgroundColor: colors.surfaceSunken`) is the identical ink/fill pair
+      `ReviewScreen.js`'s `stale` pill already uses — computed directly (not yet itself pinned, but
+      not new either): 5.26:1 light, 8.43:1 dark, both well clear of the 4.5:1 body floor. The
+      empty-state title/body text (`type.h3` default ink, `colors.textSecondary`) sit on the plain
+      `surface`/`surfaceRaised` grounds the `LIGHT_GROUNDS`/`DARK_GROUNDS` sweeps already check
+      `textSecondary` against. The Home tile glyph goes through `onFill(m.accent)` like every other
+      mode's tile. And the photo itself reuses `CountryPhoto` wholesale — its credit link
+      (`colors.link`) and title ink were already exercised by the country page before this mode
+      existed, so there is nothing of Landmark's own to re-audit there. No token or component
+      changed.
 - 🎮 **Speed Round** — 60-second mixed sprint with combo multipliers. **Fully done end to end**,
   via its own ordered sub-checklist, the same "pure engine first" order every Phase 2 milestone used:
   - ☑ **Step 1 — the pure run engine.** `src/game/speedRound.js`: a 60-second countdown (not one
