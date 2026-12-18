@@ -457,6 +457,12 @@ the backlog item it's on: **Landmark step 5 now has its own ordered sub-checklis
 5.2 tap targets → 5.3 offline/error states → 5.4 transitions), and 5.1 — the contrast audit — is
 done, and found no bug.** See the Landmark entry above for the full writeup. **Next up:** Landmark
 step 5.2 — the tap-target audit.
+Re-checked again (2026-12-18): still no DANNY TO DO item had moved, so the daily build continued
+the backlog item it's on: **5.2 — the tap-target audit — is done, and also found no bug.** Measured
+in a real browser (not read off the JSX): the empty state's "Back to Play" button is a genuine
+350×52px box from padding alone, and its topBar's exit `✕` already carries the 44×44px fix M2.11
+shipped app-wide. See the Landmark entry above for the full writeup. **Next up:** Landmark step
+5.3 — offline/error states.
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -575,6 +581,19 @@ appetite for polish, or before a public launch:
       (`colors.link`) and title ink were already exercised by the country page before this mode
       existed, so there is nothing of Landmark's own to re-audit there. No token or component
       changed.
+    - ☑ **5.2 — tap targets: no bug.** Measured in a real browser (Playwright/Chromium, static
+      export, placeholder Supabase env, the `content.country_media` fetch mocked to a genuine
+      empty array so the empty-state branch — not the loading skeleton — actually settles) rather
+      than read off the JSX, the same discipline that caught real gaps in M2.5 6.4.2 and M2.6
+      6.5.2. Two targets exist in this branch: the "Back to Play" button
+      (`landmarkEmptyButton`/`landmarkEmptyButtonText`) measured a genuine 350×52px box — its
+      `paddingVertical: spacing(4)` (16px top and bottom) plus the 17px label clears the 44px floor
+      on padding alone, with no `hitSlop` involved, so react-native-web's known
+      `Pressable`-ignores-`hitSlop` gap (M2.5 6.4.2's finding) never applies here. The topBar's
+      exit `✕` measured a clean 44×44px box — it already rides the app-wide `styles.exit` fix
+      M2.11 shipped (width/height/lineHeight 44, closing the inventory item named in that
+      milestone), shared verbatim with every other QuizScreen branch rather than a second,
+      unaudited copy. No style changed.
 - 🎮 **Speed Round** — 60-second mixed sprint with combo multipliers. **Fully done end to end**,
   via its own ordered sub-checklist, the same "pure engine first" order every Phase 2 milestone used:
   - ☑ **Step 1 — the pure run engine.** `src/game/speedRound.js`: a 60-second countdown (not one
