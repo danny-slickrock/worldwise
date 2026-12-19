@@ -463,6 +463,21 @@ in a real browser (not read off the JSX): the empty state's "Back to Play" butto
 350×52px box from padding alone, and its topBar's exit `✕` already carries the 44×44px fix M2.11
 shipped app-wide. See the Landmark entry above for the full writeup. **Next up:** Landmark step
 5.3 — offline/error states.
+Re-checked again (2026-12-19): still no DANNY TO DO item had moved, so the daily build continued
+the backlog item it's on: **5.3 — the offline/error-states audit — is done, and also found no bug.**
+Driven in a real browser (Playwright/Chromium, static export, placeholder Supabase env) against the
+`content.country_media` fetch mocked four ways: a genuine empty array, a slow response that resolves
+empty, a malformed row (`url: null`), and an outright network failure. The first three all settled
+exactly as step 4 designed — skeleton while loading, then the generic "still warming up" copy, with
+the malformed row silently dropped by `landmarksByCountry()`'s existing `!row.url` guard rather than
+reaching the render at all. The network-failure case took several seconds longer to settle than the
+others (Chromium's own retry of the aborted connection, not anything `fetchLandmarkMedia()` does —
+it makes exactly one awaited call, wrapped in a single try/catch, with no retry logic of its own),
+but it never hung indefinitely and landed on the correct, distinct copy once the promise actually
+resolved: "Couldn't reach the photo library just now — try again in a bit." Neither `landmarkError`
+nor any other raw error detail is ever interpolated into the UI, so a Supabase error message can't
+leak to a player. No code change needed. See the Landmark entry above for the full writeup.
+**Next up:** Landmark step 5.4 — transitions, closing out Landmark's whole step 5 polish pass.
 
 ### Deferred to the Phase 1 backlog (not a gate)
 
@@ -594,6 +609,20 @@ appetite for polish, or before a public launch:
       M2.11 shipped (width/height/lineHeight 44, closing the inventory item named in that
       milestone), shared verbatim with every other QuizScreen branch rather than a second,
       unaudited copy. No style changed.
+    - ☑ **5.3 — offline/error states: no bug.** Driven in a real browser (Playwright/Chromium,
+      static export, placeholder Supabase env) against `fetchLandmarkMedia()`'s `content.country_media`
+      call mocked four ways: a genuine empty array, a slow (3s) response that resolves empty, a
+      malformed row (`url: null`), and an outright network failure. The first three settle exactly
+      as step 4 designed — a `Skeleton` while `landmarkPool` is still `null`, then the themed
+      "still warming up" copy once it resolves — and the malformed row never reaches the render at
+      all: `landmarksByCountry()`'s existing `if (!row || row.kind !== GALLERY_KIND || !row.url)
+      continue` guard drops it, so the pool resolves empty rather than handing `CountryPhoto` a null
+      URL. The network-failure case took noticeably longer to settle (Chromium's own retry of the
+      aborted connection — `fetchLandmarkMedia()` makes exactly one awaited call inside one
+      try/catch, with no retry of its own), but it never hung indefinitely, and once the promise
+      resolved it showed the correct, distinct copy: "Couldn't reach the photo library just now —
+      try again in a bit." `landmarkError` itself is never interpolated into the UI, so a raw
+      Supabase error can't leak to a player. No code change needed.
 - 🎮 **Speed Round** — 60-second mixed sprint with combo multipliers. **Fully done end to end**,
   via its own ordered sub-checklist, the same "pure engine first" order every Phase 2 milestone used:
   - ☑ **Step 1 — the pure run engine.** `src/game/speedRound.js`: a 60-second countdown (not one
