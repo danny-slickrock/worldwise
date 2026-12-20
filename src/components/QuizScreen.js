@@ -540,35 +540,48 @@ export default function QuizScreen({
             <Text style={styles.exit}>✕</Text>
           </Pressable>
         </View>
-        <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-          <Container>
-            {landmarkLoading ? (
-              <View style={styles.landmarkLoadingWrap}>
-                <Skeleton width="100%" height={240} radius={radius.sheet} />
-                <Skeleton width="70%" height={18} style={styles.landmarkLoadingLine} />
-              </View>
-            ) : (
-              <View style={styles.landmarkEmptyWrap}>
-                <View style={styles.landmarkEmptyGlyph}>
-                  <Text style={styles.landmarkEmptyGlyphText}>{meta.icon}</Text>
+        {/* Landmark step 5.4: this early-return branch had no entrance of its
+          own — a hard cut straight to the skeleton, then another hard cut
+          from the skeleton to the "warming up" card, unlike every other piece
+          of content in the app (the per-question bodyAnim fade below, every
+          other screen's FadeInUp). `key` re-triggers the fade when the
+          loading state resolves, so the empty card gets its own entrance
+          rather than inheriting the skeleton's already-settled animated
+          values. No fade-out on exit: like the in-progress round's own ✕
+          (just below, same onExit), this is an escape hatch, not a finished
+          state to settle out of — the same distinction the result screen's
+          resultAnim/finishResult draws against it. */}
+        <FadeInUp key={landmarkLoading ? "loading" : "empty"} style={styles.landmarkStateWrap}>
+          <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+            <Container>
+              {landmarkLoading ? (
+                <View style={styles.landmarkLoadingWrap}>
+                  <Skeleton width="100%" height={240} radius={radius.sheet} />
+                  <Skeleton width="70%" height={18} style={styles.landmarkLoadingLine} />
                 </View>
-                <Text style={styles.landmarkEmptyTitle}>Landmark Quiz is still warming up</Text>
-                <Text style={styles.landmarkEmptyText}>
-                  {landmarkError
-                    ? "Couldn't reach the photo library just now — try again in a bit."
-                    : "No approved landmark photos yet. Check back once a few more have been reviewed."}
-                </Text>
-                <Pressable
-                  onPress={onExit}
-                  style={[styles.landmarkEmptyButton, { backgroundColor: meta.accent }]}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.landmarkEmptyButtonText}>Back to Play</Text>
-                </Pressable>
-              </View>
-            )}
-          </Container>
-        </ScrollView>
+              ) : (
+                <View style={styles.landmarkEmptyWrap}>
+                  <View style={styles.landmarkEmptyGlyph}>
+                    <Text style={styles.landmarkEmptyGlyphText}>{meta.icon}</Text>
+                  </View>
+                  <Text style={styles.landmarkEmptyTitle}>Landmark Quiz is still warming up</Text>
+                  <Text style={styles.landmarkEmptyText}>
+                    {landmarkError
+                      ? "Couldn't reach the photo library just now — try again in a bit."
+                      : "No approved landmark photos yet. Check back once a few more have been reviewed."}
+                  </Text>
+                  <Pressable
+                    onPress={onExit}
+                    style={[styles.landmarkEmptyButton, { backgroundColor: meta.accent }]}
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.landmarkEmptyButtonText}>Back to Play</Text>
+                  </Pressable>
+                </View>
+              )}
+            </Container>
+          </ScrollView>
+        </FadeInUp>
       </View>
     );
   }
@@ -1293,6 +1306,7 @@ const styles = themed(() =>
     // Landmark step 4: the loading skeleton and the "coming soon" empty
     // state, shown in place of the ordinary question body when the fetched
     // pool is still null or resolves with nothing approved.
+    landmarkStateWrap: { flex: 1 },
     landmarkLoadingWrap: { marginTop: spacing(6) },
     landmarkLoadingLine: { marginTop: spacing(4) },
     landmarkEmptyWrap: { alignItems: "center", paddingTop: spacing(10), paddingBottom: spacing(6) },

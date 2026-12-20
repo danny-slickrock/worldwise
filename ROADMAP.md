@@ -499,8 +499,8 @@ appetite for polish, or before a public launch:
   is the opposite of what the mode is for.
   The answer reveal reads both values back ("Italy 58.9m people · Tajikistan 9.5m people") — without
   it the mode is a coin flip with no payoff. Verified in a browser.
-- 🎮 **Landmark / photo guess** mode (image → country). Now has its own ordered sub-checklist,
-  the same "pure model first" order every milestone above used — with one real difference: there
+- 🎮 **Landmark / photo guess** mode (image → country). **Fully done end to end**, via its own
+  ordered sub-checklist, the same "pure model first" order every milestone above used — with one real difference: there
   is no bundled catalog to author, the way rivers.js/mountains.js/oceans.js each got one. A
   landmark photo is a real, licensed photograph, so it only exists once Danny's production ingest
   + human review (ADR 0006, `mediaPolicy.js`'s `GALLERY_KIND`) has approved it in
@@ -575,7 +575,7 @@ appetite for polish, or before a public launch:
     marks plus a "Why it matters" card on answering; and with the fetch mocked to a network failure
     versus a genuine empty array, the two empty states show their own distinct copy. `npm test`/
     `typecheck`/`lint`/`npm run build` all green.
-  - ☐ **Step 5 — the closing polish + a11y pass**, the same four chunks (contrast → tap targets →
+  - ☑ **Step 5 — the closing polish + a11y pass**, the same four chunks (contrast → tap targets →
     offline/error states → transitions) every milestone above used.
     - ☑ **5.1 — contrast: no bug.** Every Landmark-specific surface turned out to be either an
       already-pinned generic token or a reused pattern from an existing screen, not a novel
@@ -623,6 +623,24 @@ appetite for polish, or before a public launch:
       resolved it showed the correct, distinct copy: "Couldn't reach the photo library just now —
       try again in a bit." `landmarkError` itself is never interpolated into the UI, so a raw
       Supabase error can't leak to a player. No code change needed.
+    - ☑ **5.4 — transitions: a real bug, fixed, closing out Landmark Quiz end to end.** Unlike
+      5.1-5.3, this early-return branch (the loading skeleton and the "still warming up" empty
+      card, rendered in place of the ordinary question body) genuinely had no motion of its own —
+      not even the baseline per-question `bodyAnim` fade the normal quiz body gets below it, let
+      alone a screen-level entrance. It hard-cut into view on mount, then hard-cut again from the
+      skeleton to the empty card the instant `landmarkPool` resolved. Wrapped in a `FadeInUp`
+      (default rise, since nothing else on this branch already rises the way `resultAnim`/
+      `screenAnim` do elsewhere), keyed on loading-vs-empty so the empty card gets its own fresh
+      entrance rather than inheriting the skeleton's already-settled animated values. Deliberately
+      no fade-OUT on exit: both buttons here (the topBar ✕ and "Back to Play") call `onExit`
+      directly, the same escape-hatch semantics the in-progress round's own ✕ already has (no
+      round ever started here to finish) — matching that existing precedent rather than the result
+      screen's `resultAnim`/`finishResult` pair, which animates out because Done/Play again follow
+      a completed round. Verified in a real browser (Playwright/Chromium, static export,
+      placeholder Supabase env, 390×844, `content.country_media` mocked to an empty array):
+      navigated Home → Landmark Quiz and polled the DOM every 8ms, catching a genuinely partial
+      opacity frame (≈0.04) on the empty card's entrance rather than a hard cut, then confirmed
+      "Back to Play" still returns to Home cleanly with zero console errors.
 - 🎮 **Speed Round** — 60-second mixed sprint with combo multipliers. **Fully done end to end**,
   via its own ordered sub-checklist, the same "pure engine first" order every Phase 2 milestone used:
   - ☑ **Step 1 — the pure run engine.** `src/game/speedRound.js`: a 60-second countdown (not one
@@ -876,6 +894,12 @@ appetite for polish, or before a public launch:
       genuine mid-fade-in frame on mount (opacity ≈0.07) and a full fade-out-then-Home-fades-in
       curve after tapping "Get started" on the difficulty card, landing on Home only after it
       settled; a reload afterwards still goes straight to Home with no repeat.
+  *(Landmark / photo guess, Speed Round, and Onboarding are now all fully done end to end. Every
+  Phase 2 milestone (M2.1-M2.12) is likewise done or blocked purely on Danny's own steps — see
+  CLAUDE.md's status line for the up-to-date per-milestone picture. The daily build has been
+  working the Phase 1 backlog for this reason; next up here is **Quality**, the remaining
+  backlog item below, which has no ordered sub-checklist yet — the next daily run should add one
+  before implementing its first step, the same way every milestone above started.)*
 - 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling (ongoing)
 - 🧪 **Ship `v0.1`** — README/screenshots, tag the release (web deploy is already live on Vercel)
 
