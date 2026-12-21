@@ -15,7 +15,6 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
-  Image,
   StyleSheet,
   Pressable,
   ScrollView,
@@ -38,7 +37,7 @@ import Skeleton from "../components/Skeleton";
 import { getLearningPath, LEARNING_PATH_REGIONS } from "../data/learningPaths";
 import { computeNodeStates, pathProgress } from "../game/masteryPolicy";
 import { gridColumns } from "../game/layout";
-import { flagUrl } from "../data/countries";
+import FlagImage from "../components/FlagImage";
 import PressableTint from "../components/PressableTint";
 import ProgressTrack from "../components/ProgressTrack";
 import { useAuth } from "../auth/AuthProvider";
@@ -283,7 +282,7 @@ function CountryTile({ node, width, loading, onPress }) {
       accessibilityRole="button"
       accessibilityLabel={`${node.name}, ${stateLabel}`}
     >
-      <Image source={{ uri: flagUrl(node.code) }} style={styles.tileFlag} resizeMode="cover" />
+      <FlagImage code={node.code} style={styles.tileFlag} resizeMode="cover" />
       <Text style={[styles.tileName, mastered && styles.tileNameMastered]} numberOfLines={2}>
         {node.name}
       </Text>

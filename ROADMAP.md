@@ -897,10 +897,47 @@ appetite for polish, or before a public launch:
   *(Landmark / photo guess, Speed Round, and Onboarding are now all fully done end to end. Every
   Phase 2 milestone (M2.1-M2.12) is likewise done or blocked purely on Danny's own steps — see
   CLAUDE.md's status line for the up-to-date per-milestone picture. The daily build has been
-  working the Phase 1 backlog for this reason; next up here is **Quality**, the remaining
-  backlog item below, which has no ordered sub-checklist yet — the next daily run should add one
-  before implementing its first step, the same way every milestone above started.)*
-- 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling (ongoing)
+  working the Phase 1 backlog for this reason.)*
+  Re-checked again (2026-12-21): still no DANNY TO DO item had moved, so the daily build picked up
+  the last remaining backlog item, **Quality**, gave it its own ordered sub-checklist (see its
+  entry below), and closed step 1 — image-load error handling for flag images, via a new shared
+  `src/components/FlagImage.js` adopted at all four of its call sites. **Next up:** Quality step 2
+  — the Profile avatar's own image-load error handling.
+- 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling (ongoing).
+  Unlike every milestone/backlog item above, this one isn't a single feature with a natural
+  "pure model → IO → screen → polish" order, so its checklist is instead an ordered inventory of
+  concrete, auditable gaps — picked up the same opportunistic way the rest of the backlog is, one
+  scoped item per run:
+  - ☑ **Step 1 — image-load error handling for flag images.** `CountryOutline.js` (mapsicon
+    outlines) and `CountryPhoto.js` (Commons hero photos) both already fall back to a themed
+    placeholder when their remote asset 404s or the device is offline — `CountryOutline`'s own
+    header comment calls this out explicitly. The plain `<Image source={{ uri: flagUrl(code) }}>`
+    rendered identically in four places (`QuizScreen.js`, `LearningPathScreen.js`,
+    `MarathonScreen.js`, `SpeedRoundScreen.js`) never grew that same fallback — a dropped flagcdn
+    request there just stayed a permanent blank box for the rest of the question, the one remote
+    image type in the app with no graceful failure. Rather than patching each screen separately
+    (CLAUDE.md's "one reusable surface over many bespoke screens"), `src/components/FlagImage.js`
+    is one small component wrapping the `<Image>`/`onError` pair: on failure it swaps in a centred
+    glyph over the *same* `style` box the caller passed (so the fallback inherits whatever
+    background/radius/elevation that box already carried, with no layout shift), mirroring
+    `CountryOutline`'s own Fallback pattern. All four call sites now render `<FlagImage code={...}
+    style={styles.flag} />` instead of a bare `<Image>`; `MarathonScreen`'s and
+    `SpeedRoundScreen`'s/`LearningPathScreen`'s now-unused `Image`/`flagUrl` imports were dropped.
+    No pure test added — this is a React Native rendering concern with no decision logic to test
+    under `test/engine.test.js`'s tsx runner, the same reasoning `CountryOutline`/`CountryPhoto`
+    carry no pure test of their own either. `npm test`/`typecheck`/`lint`/`npm run build` all green.
+  - ☐ **Step 2 — image-load error handling for the Profile avatar.** `ProfileScreen.js`'s
+    `<Image source={{ uri: avatar }} style={styles.avatar} />` (the OAuth provider's photo URL) has
+    the same gap step 1 just closed for flags — no `onError`, so a dead avatar URL leaves a blank
+    circle instead of falling back to the initial-letter placeholder the component already renders
+    when there's no avatar at all.
+  - ☐ **Step 3 — an empty/offline-state audit for surfaces no milestone's own closing pass has
+    covered.** Every M2.x/backlog item above already ran its own "offline/error states" chunk for
+    the screens *it* shipped; this step is for whatever fetch-driven surface predates that
+    convention and never got one — needs a fresh survey rather than a known target.
+  - ☐ **Step 4 — a general accessibility-labelling pass.** Audit images/icon-only controls app-wide
+    for missing `accessibilityLabel`/`accessibilityRole` outside the specific contrast/tap-target
+    checks each milestone's own polish pass already ran.
 - 🧪 **Ship `v0.1`** — README/screenshots, tag the release (web deploy is already live on Vercel)
 
 ### How the daily builds run

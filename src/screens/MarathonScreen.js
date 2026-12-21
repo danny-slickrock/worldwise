@@ -3,7 +3,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   View,
   Text,
-  Image,
   StyleSheet,
   Pressable,
   ScrollView,
@@ -26,10 +25,11 @@ import ProgressTrack from "../components/ProgressTrack";
 import GlobeMap from "../components/GlobeMap";
 import FadeInUp from "../components/FadeInUp";
 import TypeAnswer from "../components/TypeAnswer";
+import FlagImage from "../components/FlagImage";
 import useGlobeGestures from "../hooks/useGlobeGestures";
 import { MODES } from "../game/questions";
 import { tierFor } from "../data/difficulties";
-import { COUNTRIES, LOCATOR_COUNTRIES, countryName, flagUrl } from "../data/countries";
+import { COUNTRIES, LOCATOR_COUNTRIES, countryName } from "../data/countries";
 import { COUNTRY_CENTERS } from "../data/worldGeo";
 import { locatorView } from "../game/locatorRound";
 import { matchAnswer, isCorrectAnswer } from "../game/answerMatch";
@@ -400,7 +400,7 @@ export default function MarathonScreen({
 
       {look.prompt === "flag" && target && (
         <View style={styles.flagBox}>
-          <Image source={{ uri: flagUrl(target) }} style={styles.flag} resizeMode="contain" />
+          <FlagImage code={target} style={styles.flag} />
         </View>
       )}
 

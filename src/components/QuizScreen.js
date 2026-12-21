@@ -27,6 +27,7 @@ import {
 } from "../theme";
 import Container from "./Container";
 import FadeInUp, { staggerDelay } from "./FadeInUp";
+import FlagImage from "./FlagImage";
 import { MODES, buildRound, buildDaily, buildCountryRound, buildLandmarkRound } from "../game/questions";
 import { tierFor, effectiveTier } from "../data/difficulties";
 import { matchAnswerAccepting, isCorrectAnswer } from "../game/answerMatch";
@@ -882,11 +883,7 @@ export default function QuizScreen({
                     q.type === "nationalAnimal" ||
                     q.type === "foodOrigin" ||
                     q.type === "city") && (
-                    <Image
-                      source={{ uri: flagUrl(q.country.code) }}
-                      style={styles.flag}
-                      resizeMode="contain"
-                    />
+                    <FlagImage code={q.country.code} style={styles.flag} />
                   )}
                   {q.type === "shape" && (
                     <View style={styles.shapeBox}>

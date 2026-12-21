@@ -336,6 +336,10 @@ scripts/build-globe-texture.mjs # Rebuilds it from Wikimedia Commons (npm run bu
                            #   CountryPhoto cards, lazy-loaded as it scrolls, never gated on onLoad
   components/CountryPhoto.js # The approved hero photograph on a country page: reserved aspect
                            #   ratio, theme-toned placeholder, transform-URL fallback, credit caption
+  components/FlagImage.js  # Quality step 1: a country flag `<Image>` with the same onError
+                           #   fallback CountryOutline/CountryPhoto already have — a themed glyph
+                           #   over the caller's own box, no layout shift. Used by QuizScreen,
+                           #   LearningPathScreen, MarathonScreen, SpeedRoundScreen
   components/CompassMark.js # The mark, DRAWN (not a PNG): crisp at 1024, legible at 16, and
                            #   it comes apart — parts="globe" (ring + graticule) vs
                            #   parts="needle" (star + pivot), which is what SpinningMark needs

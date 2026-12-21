@@ -3,7 +3,6 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
-  Image,
   StyleSheet,
   Pressable,
   ScrollView,
@@ -25,8 +24,8 @@ import {
 import PressableTint from "../components/PressableTint";
 import FadeInUp, { staggerDelay } from "../components/FadeInUp";
 import CountryOutline from "../components/CountryOutline";
+import FlagImage from "../components/FlagImage";
 import { buildSpeedStream } from "../game/questions";
-import { flagUrl } from "../data/countries";
 import { SPEED_ROUND_STREAM_LENGTH } from "../constants";
 import { correctHaptic, wrongHaptic } from "../haptics";
 import { playCorrectTone, playWrongTone } from "../audio/sound";
@@ -226,13 +225,7 @@ export default function SpeedRoundScreen({ onExit, onFinish, onComplete, soundEn
             <Text style={styles.prompt}>{q.prompt}</Text>
 
             <View style={styles.media}>
-              {showsFlag && (
-                <Image
-                  source={{ uri: flagUrl(q.country.code) }}
-                  style={styles.flag}
-                  resizeMode="contain"
-                />
-              )}
+              {showsFlag && <FlagImage code={q.country.code} style={styles.flag} />}
               {q.type === "shape" && (
                 <View style={styles.shapeBox}>
                   <CountryOutline code={q.country.code} />
