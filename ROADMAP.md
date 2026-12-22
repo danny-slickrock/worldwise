@@ -903,6 +903,10 @@ appetite for polish, or before a public launch:
   entry below), and closed step 1 — image-load error handling for flag images, via a new shared
   `src/components/FlagImage.js` adopted at all four of its call sites. **Next up:** Quality step 2
   — the Profile avatar's own image-load error handling.
+  Re-checked again (2026-12-22): still no DANNY TO DO item had moved, so the daily build continued
+  the backlog item it's on: **Quality step 2 — the Profile avatar's own image-load error handling
+  — is now also done.** See the Quality entry below for the full writeup. **Next up:** Quality step
+  3 — the empty/offline-state audit for surfaces no milestone's own closing pass has covered.
 - 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling (ongoing).
   Unlike every milestone/backlog item above, this one isn't a single feature with a natural
   "pure model → IO → screen → polish" order, so its checklist is instead an ordered inventory of
@@ -926,11 +930,21 @@ appetite for polish, or before a public launch:
     No pure test added — this is a React Native rendering concern with no decision logic to test
     under `test/engine.test.js`'s tsx runner, the same reasoning `CountryOutline`/`CountryPhoto`
     carry no pure test of their own either. `npm test`/`typecheck`/`lint`/`npm run build` all green.
-  - ☐ **Step 2 — image-load error handling for the Profile avatar.** `ProfileScreen.js`'s
-    `<Image source={{ uri: avatar }} style={styles.avatar} />` (the OAuth provider's photo URL) has
-    the same gap step 1 just closed for flags — no `onError`, so a dead avatar URL leaves a blank
+  - ☑ **Step 2 — image-load error handling for the Profile avatar.** `ProfileScreen.js`'s
+    `<Image source={{ uri: avatar }} style={styles.avatar} />` (the OAuth provider's photo URL) had
+    the same gap step 1 just closed for flags — no `onError`, so a dead avatar URL left a blank
     circle instead of falling back to the initial-letter placeholder the component already renders
-    when there's no avatar at all.
+    when there's no avatar at all. Unlike step 1, this image renders at exactly one call site, so no
+    new shared component was needed: a local `avatarFailed` state (reset whenever `avatar` itself
+    changes, mirroring `FlagImage`'s own "a new URL is worth trying" reset) gates the `<Image>` on
+    `avatar && !avatarFailed`, with `onError` flipping it — falling through to the exact same
+    `avatarInitial` branch already used when there's no `avatar_url` at all, so the fallback is a
+    pre-existing, already-themed path rather than a new one. No pure test added, same reasoning as
+    step 1 (a rendering concern, not decision logic). `npm test`/`typecheck`/`lint`/`npm run build`
+    all green. Verified in a real browser (Playwright/Chromium, static export, placeholder Supabase
+    env, a spoofed signed-in session with `user_metadata.avatar_url` pointing at an unreachable
+    host): the profile screen renders Danny's initial "D" on the warm brass disc instead of a blank
+    circle once the broken image's `onError` fires.
   - ☐ **Step 3 — an empty/offline-state audit for surfaces no milestone's own closing pass has
     covered.** Every M2.x/backlog item above already ran its own "offline/error states" chunk for
     the screens *it* shipped; this step is for whatever fetch-driven surface predates that

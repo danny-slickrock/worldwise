@@ -62,6 +62,7 @@ function SignedIn({
   // updates the store, and this row re-renders when the player lands here.
   const [syncState, setSyncState] = useState(getSyncState);
   const [roundResults, setRoundResults] = useState([]);
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   useEffect(() => subscribeSyncState(setSyncState), []);
 
@@ -98,6 +99,12 @@ function SignedIn({
   const avatar = user.user_metadata?.avatar_url;
   const initial = (name || user.email || "?").trim().charAt(0).toUpperCase();
 
+  // A new sign-in can carry a new avatar URL worth trying, even if the last
+  // one this session saw had failed (mirrors FlagImage's own reset-on-URL-change).
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [avatar]);
+
   return (
     <ScrollView
       style={styles.wrap}
@@ -110,8 +117,12 @@ function SignedIn({
 
           <View style={styles.identity}>
             <View style={styles.avatarDisc}>
-              {avatar ? (
-                <Image source={{ uri: avatar }} style={styles.avatar} />
+              {avatar && !avatarFailed ? (
+                <Image
+                  source={{ uri: avatar }}
+                  style={styles.avatar}
+                  onError={() => setAvatarFailed(true)}
+                />
               ) : (
                 <Text style={styles.avatarInitial}>{initial}</Text>
               )}
