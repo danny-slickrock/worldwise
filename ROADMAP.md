@@ -907,6 +907,26 @@ appetite for polish, or before a public launch:
   the backlog item it's on: **Quality step 2 — the Profile avatar's own image-load error handling
   — is now also done.** See the Quality entry below for the full writeup. **Next up:** Quality step
   3 — the empty/offline-state audit for surfaces no milestone's own closing pass has covered.
+  Re-checked again (2026-12-23): still no DANNY TO DO item had moved, so the daily build continued
+  the backlog item it's on: **Quality step 3 — the empty/offline-state audit — is now also done,
+  and found a real bug.** `ProfileScreen`'s own `fetchRoundResults(user)` call (feeding its
+  Achievements/Review summary rows) discarded the `error` half of the `{ rows, error }` shape and
+  only ever read `rows` — so a failed fetch and a genuine "played nothing yet" both resolved to the
+  same empty array, exactly the false-empty bug class `LearningPathScreen` (M2.4 step 6.3) and
+  `AchievementsScreen` (M2.5 step 6.4.3) each already caught and fixed for their *own* screens, just
+  never ported to this one, which reads the same history to render its own summary. Fixed the same
+  way those two did: a new `resultsError` state set from the fetch's `error`, and a
+  `colors.danger`-toned "⚠ Couldn't load your progress — showing offline defaults." notice above the
+  Achievements/Leaderboard/Review rows, reusing `AchievementsScreen`'s own wording and token pair
+  verbatim rather than inventing new copy for the same condition. No pure test added — this is IO
+  error-surfacing in a component `test/engine.test.js`'s tsx runner can't import, the same reasoning
+  step 1/2 of this item carried. `npm test`/`typecheck`/`lint`/`npm run build` all green. Verified in
+  a real browser (Playwright/Chromium, static export with a placeholder Supabase env and a local
+  SPA-fallback static server, 390×844, a spoofed signed-in session): with the `game_results` read
+  mocked to a 500, the notice renders and the Achievements row reads "0 of 9 unlocked" rather than
+  a bare "no bug" false-empty; with the same read mocked to a genuine empty `200` array, the notice
+  stays hidden and the row reads the identical "0 of 9 unlocked" for the real reason this time. **Next
+  up:** Quality step 4 — the general accessibility-labelling pass.
 - 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling (ongoing).
   Unlike every milestone/backlog item above, this one isn't a single feature with a natural
   "pure model → IO → screen → polish" order, so its checklist is instead an ordered inventory of
@@ -945,10 +965,25 @@ appetite for polish, or before a public launch:
     env, a spoofed signed-in session with `user_metadata.avatar_url` pointing at an unreachable
     host): the profile screen renders Danny's initial "D" on the warm brass disc instead of a blank
     circle once the broken image's `onError` fires.
-  - ☐ **Step 3 — an empty/offline-state audit for surfaces no milestone's own closing pass has
-    covered.** Every M2.x/backlog item above already ran its own "offline/error states" chunk for
-    the screens *it* shipped; this step is for whatever fetch-driven surface predates that
-    convention and never got one — needs a fresh survey rather than a known target.
+  - ☑ **Step 3 — an empty/offline-state audit for surfaces no milestone's own closing pass has
+    covered.** Found a real bug: `ProfileScreen`'s own `fetchRoundResults(user)` call — which feeds
+    its Achievements/Leaderboard/Review summary rows, independently of `AchievementsScreen`'s own
+    (already-fixed) fetch of the same data — discarded the `error` half of `{ rows, error }` and
+    only read `rows`, so a failed read and a genuine "no rounds played yet" both silently rendered
+    as the same "0 of 9 unlocked"/"Play a few rounds to build this" — the identical false-empty class
+    `LearningPathScreen` (M2.4 step 6.3) and `AchievementsScreen` (M2.5 step 6.4.3) each already fixed
+    for their own screens, never ported to this one. Fixed with the same shape those two use: a
+    `resultsError` state and a "⚠ Couldn't load your progress — showing offline defaults." notice —
+    `AchievementsScreen`'s exact wording and `colors.danger` token, not new copy for an identical
+    condition — shown above the Achievements/Leaderboard/Review rows whenever the fetch actually
+    failed, leaving a genuine empty history unaffected. No pure test added, same reasoning as steps
+    1-2 (IO error-surfacing in a component, not decision logic `test/engine.test.js` can import).
+    `npm test`/`typecheck`/`lint`/`npm run build` all green. Verified in a real browser
+    (Playwright/Chromium, a static export built with a placeholder Supabase env, served through a
+    local SPA-fallback static server, 390×844, a spoofed signed-in session): with `game_results`
+    mocked to a `500`, the notice renders and the Achievements row still reads "0 of 9 unlocked";
+    with the same read mocked to a genuine empty `200` array, the notice stays hidden with the row
+    reading the identical count for the real reason.
   - ☐ **Step 4 — a general accessibility-labelling pass.** Audit images/icon-only controls app-wide
     for missing `accessibilityLabel`/`accessibilityRole` outside the specific contrast/tap-target
     checks each milestone's own polish pass already ran.

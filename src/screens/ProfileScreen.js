@@ -62,6 +62,12 @@ function SignedIn({
   // updates the store, and this row re-renders when the player lands here.
   const [syncState, setSyncState] = useState(getSyncState);
   const [roundResults, setRoundResults] = useState([]);
+  // A failed fetch and "played zero rounds" both resolve `roundResults` to the
+  // same empty array — the exact false-empty shape LearningPathScreen's and
+  // AchievementsScreen's own closing passes each caught for their own fetch.
+  // This screen reads the same history for the Achievements/Review summary
+  // rows, so it needs the same distinction.
+  const [resultsError, setResultsError] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   useEffect(() => subscribeSyncState(setSyncState), []);
@@ -83,8 +89,11 @@ function SignedIn({
 
   useEffect(() => {
     let active = true;
-    fetchRoundResults(user).then(({ rows }) => {
-      if (active) setRoundResults(rows);
+    setResultsError(false);
+    fetchRoundResults(user).then(({ rows, error }) => {
+      if (!active) return;
+      setRoundResults(rows);
+      setResultsError(Boolean(error));
     });
     return () => {
       active = false;
@@ -160,6 +169,11 @@ function SignedIn({
           </View>
 
           <Text style={styles.section}>Where you stand</Text>
+          {resultsError && (
+            <Text style={styles.noticeText}>
+              ⚠ Couldn't load your progress — showing offline defaults.
+            </Text>
+          )}
           {onOpenAchievements && (
             <Pressable onPress={onOpenAchievements} style={styles.navRow} hitSlop={4}>
               <View style={styles.navRowBody}>
@@ -319,6 +333,14 @@ const styles = themed(() =>
     // Colour is applied per tone by SyncNotice — the base style stays neutral.
     syncText: { ...type.caption, fontSize: 13 },
     syncDetail: { ...type.caption, fontSize: 12, color: colors.textMuted, marginTop: spacing(1) },
+    // Same token pair AchievementsScreen's/LearningPathScreen's own
+    // fetch-failure notice already uses.
+    noticeText: {
+      ...type.caption,
+      fontSize: 13,
+      color: colors.danger,
+      marginBottom: spacing(3),
+    },
 
     navRow: {
       flexDirection: "row",
