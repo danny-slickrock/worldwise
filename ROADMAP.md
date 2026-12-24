@@ -927,7 +927,17 @@ appetite for polish, or before a public launch:
   a bare "no bug" false-empty; with the same read mocked to a genuine empty `200` array, the notice
   stays hidden and the row reads the identical "0 of 9 unlocked" for the real reason this time. **Next
   up:** Quality step 4 — the general accessibility-labelling pass.
-- 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling (ongoing).
+  Re-checked again (2026-12-24): still no DANNY TO DO item had moved, so the daily build closed the
+  Quality backlog item's last step: **Quality step 4 — the general accessibility-labelling pass —
+  is now also done, closing out Quality end to end.** See the Quality entry below for the full
+  writeup — the real gap was the bare "✕" exit button every quiz mode shares, missing
+  `accessibilityRole`/`accessibilityLabel` entirely in `QuizScreen.js`, plus a same-shaped but
+  smaller gap (role only) in `MarathonScreen.js`/`SpeedRoundScreen.js`'s own close buttons. **Next
+  up:** with every numbered Phase 2 milestone and the whole backlog done or blocked purely on
+  Danny's own DANNY TO DO steps, `Ship v0.1` is the only item left — the daily build will take that
+  up next, re-checking DANNY TO DO for a newly-unblocked milestone first as always.
+- ✅ 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling. All four
+  steps done.
   Unlike every milestone/backlog item above, this one isn't a single feature with a natural
   "pure model → IO → screen → polish" order, so its checklist is instead an ordered inventory of
   concrete, auditable gaps — picked up the same opportunistic way the rest of the backlog is, one
@@ -984,9 +994,25 @@ appetite for polish, or before a public launch:
     mocked to a `500`, the notice renders and the Achievements row still reads "0 of 9 unlocked";
     with the same read mocked to a genuine empty `200` array, the notice stays hidden with the row
     reading the identical count for the real reason.
-  - ☐ **Step 4 — a general accessibility-labelling pass.** Audit images/icon-only controls app-wide
-    for missing `accessibilityLabel`/`accessibilityRole` outside the specific contrast/tap-target
-    checks each milestone's own polish pass already ran.
+  - ☑ **Step 4 — a general accessibility-labelling pass.** Audited images/icon-only controls
+    app-wide for missing `accessibilityLabel`/`accessibilityRole` outside the specific contrast/
+    tap-target checks each milestone's own polish pass already ran. Most icon-only controls already
+    carried both (zoom +/−, basemap toggle, tab bar/nav rail) — the real gap was the glyph-only
+    "✕" exit button, the one control every quiz mode shares: `QuizScreen.js`'s two exit `Pressable`s
+    (the landmark-loading early return and the main in-round top bar) had neither
+    `accessibilityRole` nor `accessibilityLabel` at all, reading as an unlabelled, untyped touch
+    target to a screen reader. `MarathonScreen.js`/`SpeedRoundScreen.js`'s own "✕" close buttons
+    already carried a label ("End run"/"End sprint") but were missing `accessibilityRole="button"`.
+    Fixed all four with `accessibilityRole="button"` plus a label ("Exit quiz" for `QuizScreen`'s,
+    matching the existing "End run"/"End sprint" convention). No pure test added — this is a
+    React Native rendering concern with no decision logic, the same reasoning steps 1-3 of this item
+    carry no pure test either. `npm test`/`typecheck`/`lint`/`npm run build` all green. Verified in a
+    real browser (Playwright/Chromium, static export, placeholder Supabase env, 390×844): opened a
+    real Flag Guesser round and confirmed the exit control now reports `role="button"` and
+    `aria-label="Exit quiz"` in the DOM. **This closes out the Quality backlog item's whole
+    checklist.** **Next up:** with Quality's four steps done and `Ship v0.1` the only item left in
+    the backlog, the daily build will look at that next, re-checking the DANNY TO DO list for any
+    newly-unblocked numbered milestone first.
 - 🧪 **Ship `v0.1`** — README/screenshots, tag the release (web deploy is already live on Vercel)
 
 ### How the daily builds run

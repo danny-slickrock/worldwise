@@ -537,7 +537,12 @@ export default function QuizScreen({
     return (
       <View style={styles.wrap}>
         <View style={styles.topBar}>
-          <Pressable onPress={onExit} hitSlop={12}>
+          <Pressable
+            onPress={onExit}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Exit quiz"
+          >
             <Text style={styles.exit}>✕</Text>
           </Pressable>
         </View>
@@ -761,7 +766,12 @@ export default function QuizScreen({
     <View style={styles.wrap}>
       {/* Top bar */}
       <View style={styles.topBar}>
-        <Pressable onPress={onExit} hitSlop={12}>
+        <Pressable
+          onPress={onExit}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Exit quiz"
+        >
           <Text style={styles.exit}>✕</Text>
         </Pressable>
         <View style={styles.progressTrack}>

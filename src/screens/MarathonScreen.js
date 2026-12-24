@@ -355,7 +355,12 @@ export default function MarathonScreen({
   return (
     <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
       <View style={styles.topBar}>
-        <Pressable onPress={onExit} style={styles.close} accessibilityLabel="End run">
+        <Pressable
+          onPress={onExit}
+          style={styles.close}
+          accessibilityRole="button"
+          accessibilityLabel="End run"
+        >
           <Text style={styles.closeText}>✕</Text>
         </Pressable>
         {/* A stopwatch counts up from 0:00; a countdown shows what is left. */}

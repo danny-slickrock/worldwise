@@ -201,6 +201,7 @@ export default function SpeedRoundScreen({ onExit, onFinish, onComplete, soundEn
           <Pressable
             onPress={() => handleExit(onExit)}
             style={styles.close}
+            accessibilityRole="button"
             accessibilityLabel="End sprint"
           >
             <Text style={styles.closeText}>✕</Text>
