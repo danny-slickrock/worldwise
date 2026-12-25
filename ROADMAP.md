@@ -936,6 +936,10 @@ appetite for polish, or before a public launch:
   up:** with every numbered Phase 2 milestone and the whole backlog done or blocked purely on
   Danny's own DANNY TO DO steps, `Ship v0.1` is the only item left — the daily build will take that
   up next, re-checking DANNY TO DO for a newly-unblocked milestone first as always.
+  Re-checked again (2026-12-25): still no DANNY TO DO item had moved, so the daily build gave
+  `Ship v0.1` its own ordered sub-checklist (see its entry below) and closed step 1 — rewriting
+  `README.md`, which had been stuck describing the Phase 1 prototype for months. **Next up:**
+  `Ship v0.1` step 2 — real screenshots in the README.
 - ✅ 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling. All four
   steps done.
   Unlike every milestone/backlog item above, this one isn't a single feature with a natural
@@ -1013,7 +1017,26 @@ appetite for polish, or before a public launch:
     checklist.** **Next up:** with Quality's four steps done and `Ship v0.1` the only item left in
     the backlog, the daily build will look at that next, re-checking the DANNY TO DO list for any
     newly-unblocked numbered milestone first.
-- 🧪 **Ship `v0.1`** — README/screenshots, tag the release (web deploy is already live on Vercel)
+- 🧪 **Ship `v0.1`** — README/screenshots, tag the release (web deploy is already live on Vercel).
+  Same opportunistic, one-scoped-step-per-run shape as Quality/Landmark/Onboarding above, broken
+  into an ordered checklist since "ship" isn't a single reviewable chunk:
+  - ☑ **Step 1 — rewrite `README.md` for the current app.** The README was still the Phase 1
+    two-week-prototype version: a 40-country dataset, three game modes, a stale "Pushing to
+    GitHub" section written for a repo that didn't exist on GitHub yet (it has for months, and the
+    daily build already pushes to it every run). Rewrote it end to end: what the app actually does
+    today (19 game modes across a free tier and a Pro shelf, all 196 countries + the 8-territory
+    atlas, the globe, learning paths, accounts/cloud sync, achievements/levels/collections,
+    leaderboards, personalization, onboarding), accurate run/check commands pulled from
+    `package.json`'s real scripts, and a "Project structure" section that *points at*
+    `CLAUDE.md`'s architecture map instead of duplicating it — a second copy of that map in two
+    files is exactly the kind of thing that drifts, and CLAUDE.md's is already kept current as
+    part of every change. Dropped the "Pushing to GitHub" setup section entirely; it no longer
+    applies. No code changed, so no new test — `npm test`/`typecheck`/`lint`/`npm run build` all
+    still green (nothing in this step could have broken them, but verified anyway per the gate).
+    **Next up:** step 2 — real screenshots (captured in a real browser) added to the README.
+  - ☐ Step 2 — add real screenshots of a few key screens (Home, a country page, the globe) to the
+    README, captured in a real browser rather than described in prose.
+  - ☐ Step 3 — tag the release (`git tag v0.1.0` or similar) once the README/screenshots are in.
 
 ### How the daily builds run
 
