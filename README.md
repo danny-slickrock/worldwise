@@ -7,6 +7,12 @@ with **Expo** (React Native + React Native Web) so one codebase runs on web, iOS
 > Guiding principle: every feature should make someone more curious about the world. Answer "why
 > should I care?", not just "where is it?".
 
+<p align="center">
+  <img src="./docs/screenshots/home.png" width="32%" alt="The Play tab: a grid of free and Pro game modes" />
+  <img src="./docs/screenshots/country-page.png" width="32%" alt="A country page for Brazil, with its globe hero and context card" />
+  <img src="./docs/screenshots/globe.png" width="32%" alt="The spinnable 3D globe on the Explore tab" />
+</p>
+
 ## Where things stand
 
 **Phase 1 (games) is complete**, and **Phase 2 (accounts, cloud sync, and learning features)** is

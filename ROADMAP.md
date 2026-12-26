@@ -940,6 +940,10 @@ appetite for polish, or before a public launch:
   `Ship v0.1` its own ordered sub-checklist (see its entry below) and closed step 1 — rewriting
   `README.md`, which had been stuck describing the Phase 1 prototype for months. **Next up:**
   `Ship v0.1` step 2 — real screenshots in the README.
+  Re-checked again (2026-12-26): still no DANNY TO DO item had moved, so the daily build continued
+  the backlog item it's on: **`Ship v0.1` step 2 — real screenshots in the README — is now also
+  done.** See the `Ship v0.1` entry below for the full writeup. **Next up:** `Ship v0.1` step 3 —
+  tag the release.
 - ✅ 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling. All four
   steps done.
   Unlike every milestone/backlog item above, this one isn't a single feature with a natural
@@ -1034,8 +1038,21 @@ appetite for polish, or before a public launch:
     applies. No code changed, so no new test — `npm test`/`typecheck`/`lint`/`npm run build` all
     still green (nothing in this step could have broken them, but verified anyway per the gate).
     **Next up:** step 2 — real screenshots (captured in a real browser) added to the README.
-  - ☐ Step 2 — add real screenshots of a few key screens (Home, a country page, the globe) to the
-    README, captured in a real browser rather than described in prose.
+  - ☑ **Step 2 — add real screenshots of a few key screens to the README.** Built the static web
+    export (`expo export --platform web`) with a placeholder Supabase env — the same shape every
+    other milestone's "real browser" verification already uses — served it locally, and drove it
+    with Playwright/Chromium at 1280×900, @2x, seeding `worldwise.onboarding.completed.v1` in
+    `localStorage` first so the captures show the real app rather than the first-run welcome card.
+    Captured three screens that between them show the map-first design, the content depth, and the
+    headline feature: the Play tab (`/`, the free/Pro game grid), a country page (`/country/br`,
+    Brazil's globe hero + facts + context card), and the Explore tab's spinnable globe (`/explore`,
+    World view). Saved as `docs/screenshots/{home,country-page,globe}.png`, downscaled to 1280px
+    wide (from the captured 2560px @2x) to keep the repo light, per CLAUDE.md's "data stays light"
+    rule — full captures would have been 6-7x the file size for no visible gain at README width.
+    Wired into `README.md` as a three-up row right under the opening pitch, before "Where things
+    stand", so the app is shown before it's described. No code changed, so no new test — `npm
+    test`/`typecheck`/`lint`/`npm run build` all still green (verified anyway per the gate, and the
+    build step is exactly what produced the export these screenshots came from).
   - ☐ Step 3 — tag the release (`git tag v0.1.0` or similar) once the README/screenshots are in.
 
 ### How the daily builds run
