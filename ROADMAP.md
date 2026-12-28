@@ -944,6 +944,13 @@ appetite for polish, or before a public launch:
   the backlog item it's on: **`Ship v0.1` step 2 — real screenshots in the README — is now also
   done.** See the `Ship v0.1` entry below for the full writeup. **Next up:** `Ship v0.1` step 3 —
   tag the release.
+  Re-checked again (2026-12-28): still no DANNY TO DO item had moved, so the daily build closed the
+  last open step anywhere in this roadmap: **`Ship v0.1` step 3 — tagging the release as `v0.1.0` —
+  is done, closing out `Ship v0.1` and the entire Phase 1 backlog end to end.** See the `Ship v0.1`
+  entry below for the full writeup. **Every numbered Phase 2 milestone and every Phase 1 backlog
+  item is now done or blocked purely on Danny's own DANNY TO DO steps — there is no unblocked
+  autonomous work left in this roadmap.** The daily build will keep re-checking DANNY TO DO each
+  run; until an item there moves, expect a no-op run rather than a new commit.
 - ✅ 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling. All four
   steps done.
   Unlike every milestone/backlog item above, this one isn't a single feature with a natural
@@ -1021,7 +1028,7 @@ appetite for polish, or before a public launch:
     checklist.** **Next up:** with Quality's four steps done and `Ship v0.1` the only item left in
     the backlog, the daily build will look at that next, re-checking the DANNY TO DO list for any
     newly-unblocked numbered milestone first.
-- 🧪 **Ship `v0.1`** — README/screenshots, tag the release (web deploy is already live on Vercel).
+- ✅ **Ship `v0.1`** — README/screenshots, tag the release (web deploy is already live on Vercel).
   Same opportunistic, one-scoped-step-per-run shape as Quality/Landmark/Onboarding above, broken
   into an ordered checklist since "ship" isn't a single reviewable chunk:
   - ☑ **Step 1 — rewrite `README.md` for the current app.** The README was still the Phase 1
@@ -1053,7 +1060,20 @@ appetite for polish, or before a public launch:
     stand", so the app is shown before it's described. No code changed, so no new test — `npm
     test`/`typecheck`/`lint`/`npm run build` all still green (verified anyway per the gate, and the
     build step is exactly what produced the export these screenshots came from).
-  - ☐ Step 3 — tag the release (`git tag v0.1.0` or similar) once the README/screenshots are in.
+  - ☑ **Step 3 — tag the release.** Created an annotated tag, `v0.1.0`, on the commit that landed
+    the README rewrite + screenshots (step 2), matching `package.json`'s existing `"version":
+    "0.1.0"` rather than inventing a new number. Pushed to `origin` alongside this commit. No code
+    changed — this is a release marker, not a code change — so no new test; `npm
+    test`/`typecheck`/`lint`/`npm run build` all re-verified green anyway per the gate, same as
+    steps 1-2. The repo's CI (`.github/workflows/ci.yml`) triggers only on pushes to `main` and on
+    pull requests, not on tags, so pushing `v0.1.0` doesn't kick off anything new; Vercel's deploy
+    is likewise wired to `main`, not tags. **This closes out `Ship v0.1`'s whole checklist, and with
+    it the entire Phase 1 backlog — every item in "Deferred to the Phase 1 backlog" above is now ✅.**
+    **Next up:** every numbered Phase 2 milestone (M2.1-M2.12) and the whole Phase 1 backlog are now
+    done or blocked purely on Danny's own DANNY TO DO steps — there is no unblocked autonomous work
+    left anywhere in this roadmap. The daily build will keep re-checking DANNY TO DO each run for
+    anything newly unblocked; until one of those items moves, expect a "nothing to do" run rather
+    than a new commit.
 
 ### How the daily builds run
 
