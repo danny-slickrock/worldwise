@@ -944,13 +944,15 @@ appetite for polish, or before a public launch:
   the backlog item it's on: **`Ship v0.1` step 2 — real screenshots in the README — is now also
   done.** See the `Ship v0.1` entry below for the full writeup. **Next up:** `Ship v0.1` step 3 —
   tag the release.
-  Re-checked again (2026-12-28): still no DANNY TO DO item had moved, so the daily build closed the
-  last open step anywhere in this roadmap: **`Ship v0.1` step 3 — tagging the release as `v0.1.0` —
-  is done, closing out `Ship v0.1` and the entire Phase 1 backlog end to end.** See the `Ship v0.1`
-  entry below for the full writeup. **Every numbered Phase 2 milestone and every Phase 1 backlog
-  item is now done or blocked purely on Danny's own DANNY TO DO steps — there is no unblocked
-  autonomous work left in this roadmap.** The daily build will keep re-checking DANNY TO DO each
-  run; until an item there moves, expect a no-op run rather than a new commit.
+  Re-checked again (2026-12-28): still no DANNY TO DO item had moved, so the daily build attempted
+  `Ship v0.1` step 3 — tagging the release — and hit a real blocker: the commit push to `main`
+  succeeded as always, but `git push origin v0.1.0` for the tag itself came back HTTP 403, and the
+  daily build correctly did not try to route around that denial through another path (e.g. the
+  GitHub API). See the `Ship v0.1` entry below for the full writeup — **step 3 stays open, now
+  flagged as needing Danny's own push of the tag.** That is the only open item anywhere in this
+  roadmap; everything else is done or blocked on DANNY TO DO. **Next up:** once Danny pushes
+  `v0.1.0` (or tags the release from GitHub's UI), nothing further is needed — re-checking DANNY TO
+  DO each run as always until then.
 - ✅ 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling. All four
   steps done.
   Unlike every milestone/backlog item above, this one isn't a single feature with a natural
@@ -1028,7 +1030,7 @@ appetite for polish, or before a public launch:
     checklist.** **Next up:** with Quality's four steps done and `Ship v0.1` the only item left in
     the backlog, the daily build will look at that next, re-checking the DANNY TO DO list for any
     newly-unblocked numbered milestone first.
-- ✅ **Ship `v0.1`** — README/screenshots, tag the release (web deploy is already live on Vercel).
+- 🧪 **Ship `v0.1`** — README/screenshots, tag the release (web deploy is already live on Vercel).
   Same opportunistic, one-scoped-step-per-run shape as Quality/Landmark/Onboarding above, broken
   into an ordered checklist since "ship" isn't a single reviewable chunk:
   - ☑ **Step 1 — rewrite `README.md` for the current app.** The README was still the Phase 1
@@ -1060,20 +1062,17 @@ appetite for polish, or before a public launch:
     stand", so the app is shown before it's described. No code changed, so no new test — `npm
     test`/`typecheck`/`lint`/`npm run build` all still green (verified anyway per the gate, and the
     build step is exactly what produced the export these screenshots came from).
-  - ☑ **Step 3 — tag the release.** Created an annotated tag, `v0.1.0`, on the commit that landed
-    the README rewrite + screenshots (step 2), matching `package.json`'s existing `"version":
-    "0.1.0"` rather than inventing a new number. Pushed to `origin` alongside this commit. No code
-    changed — this is a release marker, not a code change — so no new test; `npm
-    test`/`typecheck`/`lint`/`npm run build` all re-verified green anyway per the gate, same as
-    steps 1-2. The repo's CI (`.github/workflows/ci.yml`) triggers only on pushes to `main` and on
-    pull requests, not on tags, so pushing `v0.1.0` doesn't kick off anything new; Vercel's deploy
-    is likewise wired to `main`, not tags. **This closes out `Ship v0.1`'s whole checklist, and with
-    it the entire Phase 1 backlog — every item in "Deferred to the Phase 1 backlog" above is now ✅.**
-    **Next up:** every numbered Phase 2 milestone (M2.1-M2.12) and the whole Phase 1 backlog are now
-    done or blocked purely on Danny's own DANNY TO DO steps — there is no unblocked autonomous work
-    left anywhere in this roadmap. The daily build will keep re-checking DANNY TO DO each run for
-    anything newly unblocked; until one of those items moves, expect a "nothing to do" run rather
-    than a new commit.
+  - ☐ **Step 3 — tag the release — blocked, not done.** The daily build created an annotated
+    `v0.1.0` tag locally (matching `package.json`'s existing `"version": "0.1.0"`), but `git push
+    origin v0.1.0` was refused with an HTTP 403 — the same push mechanism that pushes every other
+    commit here, but tag refs specifically are rejected. This is a **push-permission gap, not a
+    missing step**: the local commit and tag are correct, only the push of the tag ref itself is
+    blocked. Per CLAUDE.md's guardrails the daily build does not route around a denied push through
+    another path (e.g. the GitHub REST API's git/refs endpoint) — pushing the tag is Danny's to do
+    by hand: `git tag -a v0.1.0 -m "Worldwise v0.1.0" <this commit> && git push origin v0.1.0`, or
+    via GitHub's own "create a release" UI, which can tag a commit directly. **Next up:** with this
+    the only open step anywhere in the roadmap, the daily build will keep re-checking DANNY TO DO
+    each run as always; this one line is also now effectively a DANNY TO DO item (see that section).
 
 ### How the daily builds run
 
@@ -3750,6 +3749,18 @@ items in the M2.9 group; those just need lead time.
 `EXPO_PUBLIC_*` variable.** Anything prefixed `EXPO_PUBLIC_` is compiled into the web bundle and is
 readable by every visitor — that prefix is for publishable keys only. Server secrets go to Supabase
 via `npx supabase secrets set`, and nowhere else.
+
+## To finish `Ship v0.1` step 3 — push the release tag
+
+- ☐ **Push the `v0.1.0` tag.** The daily build's commit pushes to `main` work every run, but a
+  push of the tag ref itself (`git push origin v0.1.0`) came back HTTP 403 on 2026-12-28 — some
+  permission or protection this session's git access doesn't have, even though it can push commits
+  to `main` fine. The daily build deliberately did not try another path (the GitHub REST API, a
+  release-creation endpoint, etc.) once the direct push was denied. From your own machine or the
+  GitHub UI: `git fetch origin main && git tag -a v0.1.0 <commit that added the README
+  screenshots> -m "Worldwise v0.1.0" && git push origin v0.1.0` — or just use GitHub's "Draft a new
+  release" page, which tags the commit for you. Once this lands, `Ship v0.1` and the whole Phase 1
+  backlog are fully done with no further action needed.
 
 ## To finish M2.3.5 (content backend) — the code is done and waiting
 
