@@ -965,6 +965,15 @@ appetite for polish, or before a public launch:
   (no code changed). **Next up:** unchanged — once Danny pushes the tag, the Phase 1 backlog and
   every numbered Phase 2 milestone are done or blocked purely on DANNY TO DO; re-checking DANNY TO
   DO each run as always until then.
+  Re-checked again (2026-12-30): still no DANNY TO DO item had moved, and no `v0.1.0` tag exists on
+  `origin`. The daily build did not retry the tag push itself this time — it's already been refused
+  twice (an HTTP 403 from GitHub on 2026-12-28, then the session's own auto-mode permission layer on
+  2026-12-29, before GitHub was even asked), and pushing a tag/creating a release is exactly the
+  kind of visible, hard-to-reverse action that needs a live human to approve, which an unattended
+  scheduled run doesn't have. `npm test`/`typecheck`/`lint` re-run clean (no code changed). **Step 3
+  stays open, unchanged, and still needs Danny's own hands.** **Next up:** unchanged — once Danny
+  pushes the tag, everything in this roadmap is done or blocked purely on DANNY TO DO; re-checking
+  DANNY TO DO each run as always until then.
 - ✅ 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling. All four
   steps done.
   Unlike every milestone/backlog item above, this one isn't a single feature with a natural
@@ -1089,6 +1098,10 @@ appetite for polish, or before a public launch:
     push itself as a destructive/unwanted action before GitHub was even asked, so no local or
     remote tag exists after either attempt. Still **blocked on Danny's own hands** — same remedy,
     unchanged.
+    Re-checked on 2026-12-30: not retried a third time — two straight denials (GitHub's 403, then
+    the session's own permission layer) are enough to call this a standing block, not a transient
+    one, and pushing a tag/release is a visible, hard-to-reverse action an unattended run shouldn't
+    force through. Still **blocked on Danny's own hands** — same remedy, unchanged.
 
 ### How the daily builds run
 
