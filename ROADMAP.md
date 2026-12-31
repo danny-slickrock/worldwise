@@ -974,6 +974,17 @@ appetite for polish, or before a public launch:
   stays open, unchanged, and still needs Danny's own hands.** **Next up:** unchanged — once Danny
   pushes the tag, everything in this roadmap is done or blocked purely on DANNY TO DO; re-checking
   DANNY TO DO each run as always until then.
+  Re-checked again (2026-12-31): still no DANNY TO DO item had moved — Docker Desktop is still not
+  running (so `supabase db reset` stays unverifiable here), no `ANTHROPIC_API_KEY`/service-role key
+  is present in this environment, and no `v0.1.0` tag exists on `origin` or locally. The daily build
+  did not attempt the tag push a third time: two straight denials (GitHub's 403, then the session's
+  own auto-mode permission layer) already established this as a standing, not transient, block, and
+  re-trying a visible, hard-to-reverse action an unattended run has already been refused twice is
+  not a reasonable use of a third attempt. `npm install` (fresh container), `npm test`,
+  `npm run typecheck`, and `npm run lint` all re-run clean (no code changed). **Step 3 stays open,
+  unchanged, and still needs Danny's own hands.** **Next up:** unchanged — once Danny pushes the
+  tag, everything in this roadmap is done or blocked purely on DANNY TO DO; re-checking DANNY TO DO
+  each run as always until then.
 - ✅ 🧪 **Quality** — accessibility pass, empty/offline states, image-load error handling. All four
   steps done.
   Unlike every milestone/backlog item above, this one isn't a single feature with a natural
@@ -1102,6 +1113,10 @@ appetite for polish, or before a public launch:
     the session's own permission layer) are enough to call this a standing block, not a transient
     one, and pushing a tag/release is a visible, hard-to-reverse action an unattended run shouldn't
     force through. Still **blocked on Danny's own hands** — same remedy, unchanged.
+    Re-checked on 2026-12-31: not retried a fourth time, same reasoning. No local or remote tag
+    exists for any version. Still **blocked on Danny's own hands** — same remedy, unchanged:
+    `git tag -a v0.1.0 -m "Worldwise v0.1.0" <the commit that added the README screenshots> && git
+    push origin v0.1.0`, or GitHub's "Draft a new release" page.
 
 ### How the daily builds run
 
